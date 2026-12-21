@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boceto B · La lona · Matías D'Agostino</title>
+<style>
+/* Boceto B · «La lona»: el portfolio como un Espacio de Teire.
+   Todo el movimiento es CSS (scroll-driven animations + @property), sin JavaScript. */
+@property --x1{syntax:'<percentage>';inherits:false;initial-value:20%}
+@property --y1{syntax:'<percentage>';inherits:false;initial-value:25%}
+@property --x2{syntax:'<percentage>';inherits:false;initial-value:82%}
+@property --y2{syntax:'<percentage>';inherits:false;initial-value:30%}
+@property --x3{syntax:'<percentage>';inherits:false;initial-value:55%}
+@property --y3{syntax:'<percentage>';inherits:false;initial-value:85%}
+@property --n{syntax:'<integer>';inherits:false;initial-value:0}
+:root{--bg:#07080F;--tinta:#F1EFE9;--suave:#A39FB4;--tenue:#6E6A7E;--verde:#5FD4A0;--violeta:#7B5CFF;--violeta-t:#AE9BFF;--naranja:#FF9A5C;--rosa:#FF6FA8;
+  --f:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Code",Consolas,ui-monospace,monospace;--m:clamp(18px,4vw,64px)}
+*{box-sizing:border-box}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--bg);color:var(--tinta);font-family:var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- fondo: malla de degradé que respira y cambia de tono con el scroll ---------- */
+.cielo{position:fixed;inset:0;z-index:-2;animation:tono linear both;animation-timeline:scroll(root)}
+.malla{position:absolute;inset:-15%;filter:blur(70px) saturate(1.25);opacity:.8;
+  background:
+    radial-gradient(38% 34% at var(--x1) var(--y1),#1C8F72 0,transparent 70%),
+    radial-gradient(34% 40% at var(--x2) var(--y2),#4B2BE0 0,transparent 70%),
+    radial-gradient(30% 30% at var(--x3) var(--y3),#C2416E 0,transparent 72%),
+    radial-gradient(45% 40% at 12% 90%,#24307F 0,transparent 70%);
+  animation:deriva 18s ease-in-out infinite alternate}
+@keyframes deriva{50%{--x1:35%;--y1:45%;--x2:68%;--y2:18%;--x3:70%;--y3:70%}100%{--x1:12%;--y1:60%;--x2:88%;--y2:48%;--x3:40%;--y3:92%}}
+@keyframes tono{to{filter:hue-rotate(-55deg) brightness(.8)}}
+.grano{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- barra ---------- */
+.barra{position:fixed;top:0;left:0;right:0;z-index:20;background:linear-gradient(#07080F 10%,rgba(7,8,15,0));display:flex;justify-content:space-between;align-items:center;padding:16px var(--m)}
+.marca{font-weight:700;font-size:15px;letter-spacing:-.02em}
+.etq{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#0B0B0D;background:var(--verde);padding:6px 10px;border-radius:999px}
+.cta{font-weight:700;font-size:14px;color:#fff;background:var(--violeta);padding:11px 18px;border-radius:999px;text-decoration:none}
+.vidrio{background:rgba(20,19,30,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+/* ---------- motor: escenas pegajosas con su propia línea de tiempo ---------- */
+.esc{position:relative}
+.pant{position:sticky;top:0;height:100vh;overflow:hidden}
+
+/* ---------- 1 · portada: tu nombre sobre una lona con notas que flotan ---------- */
+.hero{height:230vh;view-timeline:--hero block}
+.hero .pant{perspective:1300px;perspective-origin:50% 45%;display:grid;place-items:center}
+.nombre{position:relative;z-index:2;margin:0;text-align:center;font-weight:800;font-size:clamp(64px,13.5vw,230px);line-height:.82;letter-spacing:-.065em;
+  animation:aleja linear both;animation-timeline:--hero;animation-range:contain 0% contain 70%}
+.nombre span{display:block;background:linear-gradient(100deg,#fff 20%,#CFC6FF 45%,#8FF0C8 60%,#fff 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 7s ease-in-out infinite}
+@keyframes brillo{50%{background-position:100% 0}}
+@keyframes aleja{to{transform:translateZ(-700px);opacity:.0}}
+.sub{position:absolute;left:0;right:0;bottom:7vh;z-index:3;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;align-items:center;
+  animation:sale linear both;animation-timeline:--hero;animation-range:contain 0% contain 25%}
+@keyframes sale{to{opacity:0;transform:translateY(30px)}}
+.sub b{font-size:clamp(18px,2vw,26px);letter-spacing:-.02em}
+.disp{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:9px 14px;border-radius:999px;color:#DFF8EC;background:rgba(95,212,160,.12);border:1px solid rgba(95,212,160,.4)}
+.disp::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 4px rgba(95,212,160,.2);animation:late 2s infinite}
+@keyframes late{50%{opacity:.35}}
+.lona{position:absolute;inset:0;transform-style:preserve-3d}
+.nota{position:absolute;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.3;min-width:150px;transform-style:preserve-3d;
+  animation:cae .9s cubic-bezier(.2,.8,.2,1) both,vuela linear both;animation-delay:calc(var(--d)*120ms + .3s),0s;
+  animation-timeline:auto,--hero;animation-range:normal,contain 0% contain 75%}
+.nota small{display:block;margin-top:4px;color:var(--suave);font-size:12px}
+.nota .mono{display:block;margin-bottom:6px;color:var(--violeta-t);font-size:10.5px}
+@keyframes cae{from{opacity:0;transform:translate3d(var(--x),var(--y),calc(var(--z) + 400px)) rotate(var(--r))}to{opacity:1;transform:translate3d(var(--x),var(--y),var(--z)) rotate(var(--r))}}
+@keyframes vuela{from{transform:translate3d(var(--x),var(--y),var(--z)) rotate(var(--r))}to{transform:translate3d(calc(var(--x)*2.2),calc(var(--y)*2.2),calc(var(--z) + 900px)) rotate(calc(var(--r)*3));opacity:0}}
+.cur{position:absolute;display:flex;align-items:flex-start;pointer-events:none}
+.cur svg{width:18px;height:18px;fill:var(--c);stroke:#0B0B0D}
+.cur em{font:700 11px var(--f);font-style:normal;color:#0B0B0D;background:var(--c);padding:3px 7px;border-radius:7px;margin:13px 0 0 -3px}
+.cur.mueve{animation:pasea 9s ease-in-out infinite}
+@keyframes pasea{0%,100%{transform:translate(0,0)}30%{transform:translate(120px,40px)}60%{transform:translate(40px,-60px)}}
+.flechas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:sale linear both;animation-timeline:--hero;animation-range:contain 0% contain 30%}
+.flechas path{fill:none;stroke:rgba(174,155,255,.55);stroke-width:1.6;stroke-dasharray:6 7;animation:hormiga 1.4s linear infinite}
+@keyframes hormiga{to{stroke-dashoffset:-26}}
+.flechas text{fill:#CFC6FF;font:600 12px var(--f)}
+
+/* ---------- 2 · Teire: el tablero se aleja y aparece el Espacio entero ---------- */
+.teire{height:360vh;view-timeline:--tei block}
+.teire .pant{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:clamp(20px,4vw,60px);padding:0 var(--m)}
+.t-txt{animation:entra linear both;animation-timeline:--tei;animation-range:contain 5% contain 25%}
+@keyframes entra{from{opacity:0;transform:translateY(40px)}}
+.t-et{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--violeta-t);font-weight:600;font-size:14px}
+.t-et svg{width:28px;height:28px}
+h2{margin:0;font-weight:800;font-size:clamp(40px,5.8vw,96px);line-height:.88;letter-spacing:-.055em}
+.t-txt p.lead{margin:18px 0 26px;font-size:clamp(18px,1.6vw,24px);line-height:1.25;color:#DAD6E6;max-width:26ch;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 26px}
+.stat b{display:block;font-size:clamp(30px,3.4vw,54px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.stat>span{color:var(--suave);font-size:13px}
+.cuenta{animation:cuenta linear both;animation-timeline:--tei;animation-range:contain 5% contain 30%;counter-reset:n var(--n)}
+.cuenta::before{content:counter(n)}
+.c100{--fin:100}.c50{--fin:50}
+@keyframes cuenta{from{--n:0}to{--n:var(--fin)}}
+.tablero-marco{position:relative;height:72vh;border-radius:24px;overflow:hidden}
+.tablero{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:12px;padding:56px 16px 16px;border-radius:24px;
+  transform-origin:50% 40%;animation:zoom linear both;animation-timeline:--tei;animation-range:contain 0% contain 45%}
+@keyframes zoom{from{transform:scale(1.35) translateY(8%);opacity:.3}to{transform:none}}
+.tb-barra{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:600;font-size:14px}
+.tb-barra .caras{margin-left:auto;display:flex}
+.tb-barra .caras i{width:24px;height:24px;border-radius:50%;background:var(--c);border:2px solid #15131D;margin-left:-7px;font:700 11px/20px var(--f);text-align:center;font-style:normal;color:#0B0B0D}
+.col{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.col h5{margin:0;font:600 10.5px var(--mono);letter-spacing:.06em;color:var(--suave);text-transform:uppercase}
+.tj{background:#211E2C;border:1px solid #34304A;border-radius:10px;padding:9px 10px;font-weight:600;font-size:13px}
+.tj small{display:block;margin-top:4px;font:600 10.5px var(--mono);color:var(--c,var(--suave))}
+.tj.ok{border-color:rgba(95,212,160,.5)}.tj.ok small{color:var(--verde)}
+.viaja{animation:viaja linear both;animation-timeline:--tei;animation-range:contain 45% contain 62%}
+@keyframes viaja{from{transform:translateX(0)}to{transform:translateX(calc(100% + 34px))}}
+.chat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.chat h5{margin:0 0 2px;font-size:13px}
+.msj{font-size:12.5px;line-height:1.3;background:#26232F;border-radius:12px 12px 12px 4px;padding:8px 10px}
+.msj b{display:block;font-size:10.5px;color:var(--c);margin-bottom:2px}
+.msj.yo{align-self:flex-end;background:var(--violeta);border-radius:12px 12px 4px 12px}
+.msj.v1{animation:entra linear both;animation-timeline:--tei;animation-range:contain 50% contain 56%}
+.msj.v2{animation:entra linear both;animation-timeline:--tei;animation-range:contain 60% contain 66%}
+.msj.v3{animation:entra linear both;animation-timeline:--tei;animation-range:contain 68% contain 74%}
+.tablero .cur{left:30%;top:38%;animation:pasea2 linear both;animation-timeline:--tei;animation-range:contain 40% contain 65%}
+@keyframes pasea2{to{transform:translate(230%,30%)}}
+.ejemplo{position:absolute;left:16px;bottom:12px;color:var(--tenue);font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- 3 · cómo está hecho: notas unidas con flechas, la lona se corre de costado ---------- */
+.hecho{height:320vh;view-timeline:--hec block}
+.hecho .pant{display:flex;flex-direction:column;justify-content:center;gap:30px}
+.hecho h2{padding:0 var(--m)}
+.riel{position:relative;display:flex;gap:70px;padding:40px var(--m);width:max-content;animation:corre linear both;animation-timeline:--hec;animation-range:contain 0% contain 100%}
+@keyframes corre{to{transform:translateX(calc(-100% + 100vw))}}
+.pieza{position:relative;width:300px;min-height:230px;padding:20px;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(var(--r,0deg))}
+.pieza:nth-child(odd){margin-top:60px}
+.pieza h3{margin:0 0 8px;font-size:24px;letter-spacing:-.03em;line-height:1.05}
+.pieza p{margin:0;color:var(--suave);font-size:14.5px;line-height:1.45}
+.pieza .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(123,92,255,.2);color:var(--violeta-t);font-size:20px}
+.pieza::after{content:"";position:absolute;top:50%;right:-70px;width:70px;border-top:1.6px dashed rgba(174,155,255,.55)}
+.pieza:last-child::after{display:none}
+.pieza.ficha{background:linear-gradient(150deg,#7B5CFF,#4B2BE0);border:0}
+.pieza.ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.pieza.ficha dt{opacity:.75}.pieza.ficha dd{margin:0;font-weight:700}
+
+/* ---------- 4 · proyectos: suben de la lona inclinados ---------- */
+.seccion{padding:16vh var(--m)}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:40px}
+.cab p{margin:0;color:var(--suave);max-width:34ch}
+.proys{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:1200px}
+.proy{padding:24px;border-radius:22px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;
+  animation:levanta linear both;animation-timeline:view();animation-range:entry 0% cover 40%;transform-origin:50% 100%}
+.proy:nth-child(2){animation-range:entry 10% cover 45%}.proy:nth-child(3){animation-range:entry 20% cover 50%}
+@keyframes levanta{from{transform:rotateX(55deg) translateY(80px);opacity:0}}
+.proy h3{margin:10px 0 0;font-size:clamp(26px,2.6vw,40px);letter-spacing:-.045em;line-height:.95}
+.proy p{color:#D6D2E2;font-size:15px;line-height:1.45}
+.proy .stack{font:600 11.5px var(--mono);color:var(--suave)}
+.tag{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.boton{display:inline-flex;align-self:flex-start;gap:6px;font-weight:700;font-size:13px;padding:10px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px currentColor;text-decoration:none;color:inherit}
+
+/* ---------- 5 · en video: miniaturas acostadas que se levantan ---------- */
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;perspective:1000px}
+.vid{color:inherit;text-decoration:none;position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;border:1px solid rgba(255,255,255,.12);
+  animation:para linear both;animation-timeline:view();animation-range:entry 0% cover 45%;transform-origin:50% 100%}
+@keyframes para{from{transform:rotateX(70deg) scale(.9);opacity:.2}}
+.vid img{display:block;width:100%;height:100%;object-fit:cover}
+.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(7,8,15,.92))}
+.vid .play{position:absolute;left:50%;top:44%;z-index:1;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--violeta);display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(123,92,255,.9)}
+.vid .play::before{content:"";margin-left:4px;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.vid .txt{position:absolute;left:14px;right:14px;bottom:12px;z-index:1}
+.vid .txt b{display:block;font-size:16px}.vid .txt small{color:var(--suave);font-size:12.5px}
+.vid .dur{position:absolute;top:10px;right:10px;z-index:1;font:600 11.5px var(--mono);background:rgba(7,8,15,.75);padding:4px 8px;border-radius:999px}
+
+/* ---------- 6 · stack: tres columnas de kanban ---------- */
+.stk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stk .col{padding:16px;gap:10px;animation:entra linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+.stk .col h5{font-size:12px}
+.chipz{display:flex;flex-wrap:wrap;gap:6px}
+.chipz span{font:600 12px var(--mono);padding:7px 10px;border-radius:9px;background:#211E2C;border:1px solid #34304A}
+.stk p{margin:0;color:var(--suave);font-size:14px}
+
+/* ---------- 7 · recorrido ---------- */
+.rec{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.hito{padding:22px 18px;border-radius:18px;animation:entra linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+.hito .num{font:700 13px var(--mono);color:var(--violeta-t)}
+.hito h3{margin:10px 0 6px;font-size:26px;letter-spacing:-.035em}
+.hito p{margin:0;color:var(--suave);font-size:14px;line-height:1.45}
+
+/* ---------- 8 · contacto ---------- */
+.contacto{min-height:100vh;padding:18vh var(--m) 8vh;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.grande{margin:0;font-weight:800;font-size:clamp(70px,15vw,250px);line-height:.82;letter-spacing:-.07em;
+  background:linear-gradient(95deg,#FFFFFF,#AE9BFF 35%,#FF6FA8 60%,#FF9A5C 80%,#5FD4A0);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:brillo 9s ease-in-out infinite,crece linear both;animation-timeline:auto,view();animation-range:normal,entry 0% cover 50%}
+@keyframes crece{from{transform:scale(.7);opacity:.2}}
+.datos{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:12px 40px;font-size:18px}
+.datos span{display:block;color:var(--suave);font-size:13px;margin-bottom:4px}
+.pie{display:flex;justify-content:space-between;color:var(--tenue);font-size:13px;border-top:1px solid rgba(255,255,255,.1);padding-top:18px}
+
+@media (max-width:860px){
+  .teire .pant{grid-template-columns:1fr;align-content:center;padding-top:70px}
+  .tablero-marco{height:46vh}.tablero{grid-template-columns:repeat(3,1fr)}.chat{display:none}
+  .proys,.vids,.stk,.rec{grid-template-columns:1fr}
+  .datos{grid-template-columns:1fr 1fr}
+  .nota.no-celu{display:none}
+  .etq{display:none}.marca{white-space:nowrap}.cur.mueve:first-of-type{display:none}
+}
+@supports not (animation-timeline:scroll()){.cielo,.nombre,.sub,.nota,.flechas,.tablero,.viaja,.cuenta,.riel,.proy,.vid,.col,.hito,.grande,.t-txt,.msj{animation:none!important}.cuenta::before{content:attr(data-fin)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.cuenta::before{content:attr(data-fin)}}
+</style>
+</head>
+<body>
+<div class="cielo" aria-hidden="true"><div class="malla"></div></div>
+<div class="grano" aria-hidden="true"></div>
+<header class="barra"><span class="marca">Matías D'Agostino</span><span class="etq">Boceto B · La lona</span><a class="cta" href="#contacto">Contactarme</a></header>
+
+<main>
+<!-- 1 · portada -->
+<section class="esc hero">
+  <div class="pant">
+    <div class="lona" aria-hidden="true">
+      <svg class="flechas" viewBox="0 0 1440 900" preserveAspectRatio="none"><path d="M330 250 C 520 170, 700 180, 840 230"/><text x="560" y="190">usa</text><path d="M1110 330 C 1180 470, 1160 560, 1080 650"/><text x="1170" y="500">publicó</text><path d="M330 640 C 430 720, 600 760, 760 740"/></svg>
+      <div class="nota vidrio" style="--x:-40vw;--y:-34vh;--z:60px;--r:-4deg;--d:0;left:50%;top:50%"><span class="mono">Haciendo</span>Portada nueva<small>Claude Code</small></div>
+      <div class="nota vidrio" style="--x:20vw;--y:-36vh;--z:-120px;--r:3deg;--d:1;left:50%;top:50%"><span class="mono">Teire</span><b>1.300+ descargas</b><small>desde octubre</small></div>
+      <div class="nota vidrio no-celu" style="--x:33vw;--y:-14vh;--z:120px;--r:-2deg;--d:2;left:50%;top:50%"><span class="mono">Listo ✓</span>Tests de la API<small>14/14 · revisó Codex</small></div>
+      <div class="nota vidrio no-celu" style="--x:28vw;--y:20vh;--z:-60px;--r:5deg;--d:3;left:50%;top:50%"><span class="mono">Food Store</span>FastAPI + React<small>Programación 4</small></div>
+      <div class="nota vidrio no-celu" style="--x:-44vw;--y:14vh;--z:-200px;--r:2deg;--d:4;left:50%;top:50%"><span class="mono">Stack</span>Java · Python · TypeScript<small>y SQL</small></div>
+      <span class="cur mueve" style="--c:#FF9A5C;left:20%;top:24%"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><em>Claude Code</em></span>
+      <span class="cur mueve" style="--c:#AE9BFF;left:74%;top:76%;animation-delay:-4s"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><em>Codex</em></span>
+    </div>
+    <h1 class="nombre"><span>Matías</span><span>D'Agostino</span></h1>
+    <div class="sub"><b>Desarrollador Full-Stack</b><span class="disp">Disponible para trabajar</span></div>
+  </div>
+</section>
+
+<!-- 2 · Teire -->
+<section class="esc teire">
+  <div class="pant">
+    <div class="t-txt">
+      <p class="t-et">{{ICONO}}<span>Proyecto destacado · useteire.app</span></p>
+      <h2>Teire</h2>
+      <p class="lead">Un Espacio en vivo donde tu gente y tus agentes de IA arman proyectos juntos.</p>
+      <div class="stats">
+        <div class="stat"><b>1.300+</b><span>descargas desde octubre</span></div>
+        <div class="stat"><b><span class="cuenta c100" data-fin="100"></span>+</b><span>versiones publicadas</span></div>
+        <div class="stat"><b><span class="cuenta c50" data-fin="50"></span>+</b><span>herramientas MCP para agentes</span></div>
+        <div class="stat"><b>0</b><span>publicidad o analíticas</span></div>
+      </div>
+    </div>
+    <div class="tablero-marco vidrio" aria-hidden="true">
+      <div class="tablero">
+        <div class="tb-barra">{{ICONO}}Rediseño web<span class="caras"><i style="--c:#5FD4A0">T</i><i style="--c:#FF9A5C">C</i><i style="--c:#AE9BFF">X</i></span></div>
+        <div class="col"><h5>Por hacer</h5><div class="tj viaja">Portada nueva<small style="--c:#FF9A5C">Claude Code</small></div><div class="tj">Textos en inglés</div><div class="tj">Modo oscuro<small style="--c:#5FD4A0">@tato</small></div></div>
+        <div class="col"><h5>Haciendo</h5><div class="tj" style="visibility:hidden">Portada nueva<small>.</small></div><div class="tj">Tests de la API<small style="--c:#AE9BFF">Codex</small></div></div>
+        <div class="col"><h5>Listo</h5><div class="tj ok">Menú en celu<small>✓ revisado</small></div></div>
+        <div class="chat"><h5>Chat del Espacio</h5>
+          <p class="msj v1" style="--c:#FF9A5C"><b>Claude Code · Jefe</b>Tomo la portada. Codex, ¿hacés los tests?</p>
+          <p class="msj v2" style="--c:#AE9BFF"><b>Codex</b>Hechos: 14/14 pruebas ok ✓</p>
+          <p class="msj yo v3">¡Bien! Sumo modo oscuro</p>
+        </div>
+        <span class="cur" style="--c:#FF9A5C"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><em>Claude Code</em></span>
+        <span class="ejemplo">Datos de ejemplo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · cómo está hecho -->
+<section class="esc hecho">
+  <div class="pant">
+    <h2>Lo que construí en Teire</h2>
+    <div class="riel">
+      <article class="pieza ficha" style="--r:-2deg"><span class="mono">Ficha</span><dl><dt>Plataformas</dt><dd>Windows, Linux, Android, iPhone</dd><dt>Tecnología</dt><dd>Tauri 2, TypeScript, Supabase</dd><dt>Precio</dt><dd>Gratis, sin publicidad</dd><dt>Mi rol</dt><dd>Todo, de punta a punta</dd></dl></article>
+      <article class="pieza vidrio" style="--r:1.5deg"><span class="ico">◫</span><div><h3>El Espacio en vivo</h3><p>Una lona sin bordes con notas, kanban, documentos y flechas. Todos editan a la vez sin pisarse.</p></div></article>
+      <article class="pieza vidrio" style="--r:-1deg"><span class="ico">◎</span><div><h3>Agentes de IA por MCP</h3><p>Claude Code, Codex, Gemini o Cursor entran con más de 50 herramientas.</p></div></article>
+      <article class="pieza vidrio" style="--r:2deg"><span class="ico">▤</span><div><h3>Equipos de agentes</h3><p>Se reparten tarjetas, entregan con prueba y se revisan entre ellos. Vos aprobás.</p></div></article>
+      <article class="pieza vidrio" style="--r:-2deg"><span class="ico">⌂</span><div><h3>Permisos y privacidad</h3><p>Por Espacio elegís si un agente mira o cambia. Sin publicidad ni analíticas.</p></div></article>
+      <article class="pieza vidrio" style="--r:1deg"><span class="ico">↻</span><div><h3>Entrega continua</h3><p>Más de 100 versiones desde octubre; se actualiza sola en cada equipo.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · proyectos -->
+<section class="seccion">
+  <div class="cab"><h2>Más proyectos</h2><p>Trabajos de la tecnicatura, con su código en GitHub.</p></div>
+  <div class="proys">
+    <article class="proy" style="background:linear-gradient(160deg,#2A2150,#151227)"><div><span class="tag" style="--c:#AE9BFF">Trabajo final · UTN</span><h3>Viringo's Bar</h3><p>Reservas de un bar y gestión de señas.</p></div><div><p class="stack">Java · Spring Boot · MySQL · TypeScript</p><a class="boton" href="#">Ver código ↗</a></div></article>
+    <article class="proy" style="background:linear-gradient(160deg,#103A30,#0D1C19)"><div><span class="tag" style="--c:#5FD4A0">Programación 4 · UTN</span><h3>Food Store</h3><p>API REST en FastAPI y web en React con TypeScript.</p></div><div><p class="stack">Python · FastAPI · React · Tailwind</p><a class="boton" href="#">Ver código ↗</a></div></article>
+    <article class="proy" style="background:linear-gradient(160deg,#4A1E33,#1D0E17)"><div><span class="tag" style="--c:#FF9AC2">Metodología de Sistemas II</span><h3>Gestión de solicitudes</h3><p>Refactoring seguro con pruebas, sin cambiar lo que hace.</p></div><div><p class="stack">Python · pytest</p><a class="boton" href="#">Ver código ↗</a></div></article>
+  </div>
+</section>
+
+<!-- 5 · en video -->
+<section class="seccion">
+  <div class="cab"><h2>En video</h2><p>Videos de programación: muestro cada trabajo funcionando, recorro el código y explico cómo lo pensé.</p></div>
+  <div class="vids">
+    <a class="vid" href="#"><img src="{{TH__TogzDXgydc}}" alt=""><span class="dur">8:02</span><span class="play"></span><span class="txt"><b>Food Store, entrega final</b><small>Programación 4</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_q6uBtucuSU8}}" alt=""><span class="dur">19:54</span><span class="play"></span><span class="txt"><b>Food Store, backend y frontend</b><small>Programación 4</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_8cQjU15Impg}}" alt=""><span class="dur">13:04</span><span class="play"></span><span class="txt"><b>Refactoring con pruebas</b><small>Metodología de Sistemas II</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_B-gp8vWoR1g}}" alt=""><span class="dur">7:25</span><span class="play"></span><span class="txt"><b>Programación orientada a objetos</b><small>Programación 4</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_Nve0rOlY0BQ}}" alt=""><span class="dur">11:19</span><span class="play"></span><span class="txt"><b>Java y JPA</b><small>Programación</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_BQmNQFKR354}}" alt=""><span class="dur">12:02</span><span class="play"></span><span class="txt"><b>Algoritmos de búsqueda y ordenamiento</b><small>Programación</small></span></a>
+  </div>
+</section>
+
+<!-- 6 · stack -->
+<section class="seccion">
+  <div class="cab"><h2>Stack</h2><p>Con qué trabajo cada parte de un sistema.</p></div>
+  <div class="stk">
+    <div class="col vidrio"><h5>Backend y datos</h5><p>APIs y modelado de bases de datos.</p><div class="chipz"><span>Java</span><span>Spring</span><span>Python</span><span>FastAPI</span><span>Node.js</span><span>MySQL</span><span>MongoDB</span></div></div>
+    <div class="col vidrio"><h5>Frontend</h5><p>Interfaces modernas y responsivas.</p><div class="chipz"><span>TypeScript</span><span>React</span><span>Tailwind</span><span>Vite</span><span>HTML</span><span>CSS</span></div></div>
+    <div class="col vidrio"><h5>Herramientas</h5><p>Linux, versiones y entregas por sprints.</p><div class="chipz"><span>Linux</span><span>Git</span><span>Tauri</span><span>Supabase</span><span>Jira</span><span>Scrum</span></div></div>
+  </div>
+</section>
+
+<!-- 7 · recorrido -->
+<section class="seccion">
+  <div class="cab"><h2>Recorrido</h2><p>Técnico en Programación. Hago sistemas completos, de la base de datos a la pantalla.</p></div>
+  <div class="rec">
+    <div class="hito vidrio"><span class="num">01</span><h3>UTN</h3><p>Técnico Universitario en Programación: Java, Python, bases de datos y equipo.</p></div>
+    <div class="hito vidrio"><span class="num">02</span><h3>Primeros sistemas</h3><p>Trabajos integradores con backend, frontend y base de datos.</p></div>
+    <div class="hito vidrio"><span class="num">03</span><h3>Teire</h3><p>Un Espacio en vivo para personas y agentes de IA, en 4 sistemas.</p></div>
+    <div class="hito vidrio"><span class="num">04</span><h3>Hoy</h3><p>Disponible para empleo, freelance y colaboraciones.</p></div>
+  </div>
+</section>
+
+<!-- 8 · contacto -->
+<section class="contacto" id="contacto">
+  <h2 class="grande">Escribime.</h2>
+  <div class="datos"><div><span>Email</span>codewtato@gmail.com</div><div><span>WhatsApp</span>+54 9 343 501 5897</div><div><span>GitHub</span>codewtato</div><div><span>LinkedIn</span>matias-d-agostino</div></div>
+  <div class="pie"><span>Matías D'Agostino · Desarrollador Full-Stack</span><span>Paraná, Entre Ríos</span></div>
+</section>
+</main>
+</body>
+</html>

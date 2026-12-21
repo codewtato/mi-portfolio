@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boceto C · Brasa · Matías D'Agostino</title>
+<style>
+/* Boceto C · «Brasa»: cinematográfico y editorial. Un sol de degradé que gira, texto que se prende
+   palabra por palabra, una constelación de agentes, el video que se abre a pantalla completa y
+   proyectos en un riel horizontal. Casi todo es CSS (scroll-driven animations); el JS solo parte el texto. */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --n{syntax:'<integer>';inherits:false;initial-value:0}
+:root{--bg:#0B0A09;--bg2:#141210;--tinta:#F3EDE4;--suave:#B3AA9E;--tenue:#776F65;--ambar:#FFB547;--coral:#FF6B4A;--violeta:#8B6CFF;--verde:#5FD4A0;
+  --f:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--mono:"Cascadia Code",Consolas,ui-monospace,monospace;--m:clamp(18px,4vw,64px)}
+*{box-sizing:border-box}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--bg);color:var(--tinta);font-family:var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+i.s{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em}
+.esc{position:relative}
+.pant{position:sticky;top:0;height:100vh;overflow:hidden}
+.mono{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+
+/* barra que se vuelve píldora al bajar */
+.barra{position:fixed;top:14px;left:50%;z-index:30;display:flex;align-items:center;gap:18px;padding:10px 12px 10px 20px;border-radius:999px;transform:translateX(-50%);width:calc(100% - 2*var(--m));
+  animation:pildora linear both;animation-timeline:scroll(root);animation-range:0 400px}
+@keyframes pildora{to{width:min(560px,calc(100% - 24px));background:rgba(25,22,19,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);backdrop-filter:blur(14px)}}
+.barra b{font-size:15px;letter-spacing:-.02em;white-space:nowrap}
+.barra .etq{margin-left:auto;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#1A120A;background:var(--ambar);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.barra a.cta{font-weight:700;font-size:14px;text-decoration:none;color:#1A120A;background:var(--tinta);padding:10px 16px;border-radius:999px;white-space:nowrap}
+.progreso{position:fixed;left:0;top:0;height:3px;width:100%;z-index:31;transform-origin:left;background:linear-gradient(90deg,var(--coral),var(--ambar),var(--violeta));animation:prog linear both;animation-timeline:scroll(root)}
+@keyframes prog{from{transform:scaleX(0)}}
+
+/* ---------- 1 · portada: el sol gira y, al bajar, se come la pantalla ---------- */
+.hero{height:240vh;view-timeline:--hero block}
+.sol{position:absolute;left:62%;top:46%;width:62vmin;height:62vmin;margin:-31vmin;border-radius:50%;
+  background:conic-gradient(from var(--ang),var(--coral),var(--ambar),#FFE3A3,var(--violeta),var(--verde),var(--coral));filter:blur(46px);opacity:.85;
+  animation:gira 14s linear infinite,crece linear both;animation-timeline:auto,--hero;animation-range:normal,contain 0% contain 80%}
+@keyframes gira{to{--ang:360deg}}
+@keyframes crece{to{transform:scale(3.6);opacity:.35;filter:blur(90px)}}
+.anillo{position:absolute;left:62%;top:46%;width:74vmin;height:74vmin;margin:-37vmin;border-radius:50%;border:1px solid rgba(243,237,228,.18);
+  animation:crece2 linear both;animation-timeline:--hero;animation-range:contain 0% contain 60%}
+.anillo::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--tinta);box-shadow:0 0 20px var(--ambar)}
+.anillo.a2{width:96vmin;height:96vmin;margin:-48vmin;border-style:dashed;opacity:.5}
+.anillo{animation:orbita 22s linear infinite}.anillo.a2{animation-duration:40s;animation-direction:reverse}
+@keyframes orbita{to{rotate:360deg}}
+.h-txt{position:absolute;left:var(--m);right:var(--m);bottom:9vh;z-index:2;animation:sube linear both;animation-timeline:--hero;animation-range:contain 0% contain 55%}
+@keyframes sube{to{transform:translateY(-22vh);opacity:0;letter-spacing:.04em}}
+.h-txt h1{margin:0;font-weight:800;font-size:clamp(64px,12.6vw,214px);line-height:.84;letter-spacing:-.065em}
+.h-txt h1 .l{display:block;overflow:hidden}
+.h-txt h1 .l span{display:block;animation:asoma 1s cubic-bezier(.2,.8,.2,1) both}
+.h-txt h1 .l:nth-child(2) span{animation-delay:.12s}
+@keyframes asoma{from{transform:translateY(105%)}}
+.h-fila{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:26px;flex-wrap:wrap}
+.h-fila p{margin:0;font-size:clamp(20px,2.2vw,32px);font-weight:600;letter-spacing:-.025em}
+.disp{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:9px 14px;border-radius:999px;background:rgba(95,212,160,.12);border:1px solid rgba(95,212,160,.4);color:#DFF8EC}
+.disp::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde);animation:late 2s infinite}
+@keyframes late{50%{opacity:.3}}
+
+/* ---------- 2 · manifiesto: las palabras se prenden con el scroll ---------- */
+.mani{height:220vh;view-timeline:--man block}
+.mani .pant{display:grid;align-content:center;padding:0 var(--m)}
+.mani .mono{color:var(--ambar);margin-bottom:24px}
+.frase{margin:0;max-width:22ch;font-weight:700;font-size:clamp(34px,5.2vw,84px);line-height:1.02;letter-spacing:-.045em}
+.frase .w{opacity:.14;animation:luz linear both;animation-timeline:--man;
+  animation-range:contain calc(var(--i)*var(--paso)) contain calc(var(--i)*var(--paso) + 6%)}
+.frase .w.acento{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ambar)}
+@keyframes luz{to{opacity:1}}
+
+/* ---------- 3 · Teire: constelación de agentes alrededor del Espacio, después el video se abre ---------- */
+.teire{height:420vh;view-timeline:--tei block}
+.teire .pant{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:30px;padding:0 var(--m)}
+.t-txt{position:relative;z-index:2;animation:aparece linear both;animation-timeline:--tei;animation-range:contain 0% contain 12%}
+@keyframes aparece{from{opacity:0;transform:translateY(40px)}}
+.t-et{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--ambar);font-weight:600;font-size:14px}
+h2{margin:0;font-weight:800;font-size:clamp(44px,6.4vw,110px);line-height:.86;letter-spacing:-.06em}
+.lead{margin:18px 0 0;font-size:clamp(18px,1.7vw,26px);line-height:1.25;color:#E2DBD0;max-width:25ch}
+.cielo{position:relative;height:min(78vh,700px);display:grid;place-items:center}
+.lineas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lineas line{stroke:rgba(243,237,228,.25);stroke-width:1.2;stroke-dasharray:4 6;animation:hormiga 1.2s linear infinite}
+@keyframes hormiga{to{stroke-dashoffset:-20}}
+.centro{position:relative;z-index:1;width:min(330px,62%);padding:14px;border-radius:20px;background:linear-gradient(160deg,#211D19,#151310);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 30px 80px -20px rgba(255,107,74,.45)}
+.centro .cab{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:10px}
+.centro .cab .vivo{margin-left:auto;font:600 10.5px var(--mono);color:var(--verde)}
+.centro .cab .vivo::before{content:"● "}
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kb div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;min-height:120px}
+.kb h6{margin:0;font:600 9px var(--mono);color:var(--suave);text-transform:uppercase;letter-spacing:.06em}
+.kb span{font-size:11px;font-weight:600;line-height:1.2;background:#2A2520;border-radius:7px;padding:6px;border-left:3px solid var(--c)}
+.kb .llega{animation:llega linear both;animation-timeline:--tei;animation-range:contain var(--a) contain calc(var(--a) + 5%)}
+@keyframes llega{from{opacity:0;transform:scale(.6) translateY(-14px)}}
+.agente{position:absolute;left:var(--x);top:var(--y);z-index:2;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;background:rgba(30,27,23,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-weight:600;font-size:13px;white-space:nowrap;
+  transform:translate(-50%,-50%);animation:flota 6s ease-in-out infinite alternate,aparece linear both;animation-delay:var(--d),0s;animation-timeline:auto,--tei;animation-range:normal,contain var(--a0) contain calc(var(--a0) + 6%)}
+@keyframes flota{to{translate:0 -12px}}
+.agente i{width:26px;height:26px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#14110D;font:800 12px var(--f);font-style:normal}
+.agente small{color:var(--suave);font-weight:500}
+.video{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;
+  clip-path:inset(46% 38% 46% 38% round 24px);animation:abre linear both;animation-timeline:--tei;animation-range:contain 58% contain 82%}
+@keyframes abre{from{clip-path:inset(46% 38% 46% 38% round 24px);opacity:0}8%{opacity:1}to{clip-path:inset(0 0 0 0 round 0);opacity:1}}
+.video video,.video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,9,.2),rgba(11,10,9,.15) 50%,rgba(11,10,9,.92))}
+.v-txt{position:absolute;left:var(--m);right:var(--m);bottom:7vh;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.v-txt h3{margin:0;font-weight:800;font-size:clamp(40px,6vw,100px);line-height:.88;letter-spacing:-.055em}
+.nums{display:flex;gap:clamp(18px,3vw,48px)}
+.nums div{font-size:13px;color:var(--suave)}
+.nums b{display:block;color:var(--tinta);font-size:clamp(30px,3.4vw,54px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.cuenta{animation:cuenta linear both;animation-timeline:--tei;animation-range:contain 72% contain 90%;counter-reset:n var(--n)}
+.cuenta::before{content:counter(n)}
+@keyframes cuenta{from{--n:0}to{--n:var(--fin)}}
+
+/* ---------- 4 · proyectos en riel horizontal ---------- */
+.proy-esc{height:420vh;view-timeline:--pro block}
+.proy-esc .pant{display:flex;align-items:center}
+.riel{display:flex;gap:3vw;padding:0 var(--m);width:max-content;animation:corre linear both;animation-timeline:--pro;animation-range:contain 0% contain 100%}
+@keyframes corre{to{transform:translateX(calc(-100% + 100vw))}}
+.panel{position:relative;width:min(74vw,980px);height:76vh;border-radius:28px;padding:clamp(22px,3vw,44px);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;background:var(--bg2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.panel.intro{width:min(46vw,620px);background:none;box-shadow:none;justify-content:center}
+.panel.intro p{color:var(--suave);font-size:18px;max-width:30ch;margin:18px 0 0}
+.panel .gota{position:absolute;right:-10%;top:-20%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%);opacity:.55;filter:blur(20px);
+  animation:gota linear both;animation-timeline:view(inline);animation-range:cover 0% cover 100%}
+@keyframes gota{from{transform:translate(-30%,10%)}to{transform:translate(20%,-10%)}}
+.panel .idx{position:relative;font-weight:800;font-size:clamp(90px,14vw,230px);line-height:.8;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1.5px rgba(243,237,228,.35)}
+.panel .abajo{position:relative;display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:end}
+.panel h3{margin:8px 0 10px;font-weight:800;font-size:clamp(36px,4.4vw,72px);line-height:.9;letter-spacing:-.055em}
+.panel p{margin:0;color:#DCD4C8;font-size:16px;line-height:1.5;max-width:40ch}
+.panel .tag{font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.panel ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.panel li{font:600 12px var(--mono);padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.07)}
+.panel .boton{display:inline-flex;margin-top:16px;font-weight:700;font-size:14px;text-decoration:none;padding:11px 16px;border-radius:999px;background:var(--tinta);color:#14110D}
+
+/* ---------- 5 · en video: dos tiras que corren al revés según el scroll ---------- */
+.vids{padding:16vh 0 12vh;view-timeline:--vid block;overflow:hidden}
+.cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:0 var(--m);margin-bottom:46px}
+.cabeza p{margin:0;color:var(--suave);max-width:36ch;font-size:16px;line-height:1.5}
+.tira{display:flex;gap:18px;width:max-content;margin-bottom:18px;animation:tira linear both;animation-timeline:--vid}
+.tira.dos{animation-name:tira2}
+@keyframes tira{from{transform:translateX(0)}to{transform:translateX(-30%)}}
+@keyframes tira2{from{transform:translateX(-30%)}to{transform:translateX(0)}}
+.vid{position:relative;flex:none;width:clamp(260px,30vw,460px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.vid img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85)}
+.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(11,10,9,.94))}
+.vid .txt{position:absolute;left:16px;right:16px;bottom:14px;z-index:1}
+.vid b{display:block;font-size:17px;letter-spacing:-.01em}
+.vid small{color:var(--suave);font-size:12.5px}
+.vid .dur{position:absolute;top:12px;left:12px;z-index:1;font:600 11.5px var(--mono);background:rgba(11,10,9,.75);padding:4px 8px;border-radius:999px}
+.vid .play{position:absolute;right:14px;top:12px;z-index:1;width:40px;height:40px;border-radius:50%;background:var(--ambar);display:grid;place-items:center}
+.vid .play::before{content:"";margin-left:3px;border-left:11px solid #14110D;border-top:7px solid transparent;border-bottom:7px solid transparent}
+
+/* ---------- 6 · stack: palabras gigantes que se cruzan ---------- */
+.stack{padding:10vh 0;view-timeline:--stk block;overflow:hidden}
+.fila{display:flex;gap:.5em;width:max-content;white-space:nowrap;font-weight:800;font-size:clamp(54px,9vw,150px);line-height:1.02;letter-spacing:-.05em;animation:tira linear both;animation-timeline:--stk}
+.fila.dos{animation-name:tira2}
+.fila span{color:transparent;-webkit-text-stroke:1.4px rgba(243,237,228,.35)}
+.fila span.on{color:var(--tinta);-webkit-text-stroke:0}
+.fila span.acc{color:var(--ambar);-webkit-text-stroke:0;font-family:var(--serif);font-style:italic;font-weight:400}
+.stack .pie-stack{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:46px var(--m) 0;color:var(--suave);font-size:15px}
+.stack .pie-stack b{display:block;color:var(--tinta);font-size:13px;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+
+/* ---------- 7 · recorrido ---------- */
+.rec{padding:14vh var(--m)}
+.rec ol{list-style:none;margin:40px 0 0;padding:0;border-bottom:1px solid rgba(255,255,255,.12)}
+.rec li{display:grid;grid-template-columns:100px 1fr 1.2fr;gap:20px;align-items:baseline;padding:26px 0;border-top:1px solid rgba(255,255,255,.12);
+  animation:barre linear both;animation-timeline:view();animation-range:entry 10% cover 40%}
+@keyframes barre{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0)}}
+.rec .n{font:600 13px var(--mono);color:var(--ambar)}
+.rec h3{margin:0;font-size:clamp(26px,3vw,44px);letter-spacing:-.045em;font-weight:800}
+.rec p{margin:0;color:var(--suave);font-size:16px;line-height:1.5}
+
+/* ---------- 8 · contacto ---------- */
+.contacto{position:relative;min-height:100vh;padding:16vh var(--m) 6vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.contacto .sol{left:80%;top:30%;animation:gira 14s linear infinite;opacity:.6}
+.contacto h2{position:relative;font-size:clamp(70px,14vw,240px);line-height:.82}
+.contacto h2 i.s{color:var(--ambar)}
+.mail{position:relative;display:inline-flex;align-self:flex-start;margin-top:40px;padding:3px;border-radius:999px;text-decoration:none;
+  background:conic-gradient(from var(--ang),var(--coral),var(--ambar),var(--violeta),var(--verde),var(--coral));animation:gira 4s linear infinite}
+.mail span{display:block;padding:18px 28px;border-radius:999px;background:var(--bg);font-weight:700;font-size:clamp(18px,2vw,26px)}
+.datos{position:relative;display:flex;flex-wrap:wrap;gap:16px 46px;margin-top:40px;font-size:17px}
+.datos span{display:block;color:var(--tenue);font-size:13px;margin-bottom:3px}
+.pie{position:relative;display:flex;justify-content:space-between;color:var(--tenue);font-size:13px;border-top:1px solid rgba(255,255,255,.1);padding-top:18px;margin-top:60px}
+
+@media (max-width:860px){
+  .barra .etq{display:none}
+  .sol,.anillo{left:50%;top:34%}
+  .teire .pant{grid-template-columns:1fr;align-content:center;gap:10px;padding-top:70px}
+  .cielo{height:48vh}.agente small{display:none}.agente{font-size:11px}
+  .panel{width:86vw;height:72vh}.panel.intro{width:80vw}.panel .abajo{grid-template-columns:1fr}.panel ul{justify-content:flex-start}
+  .rec li{grid-template-columns:50px 1fr}.rec li p{grid-column:2}
+  .stack .pie-stack{grid-template-columns:1fr}
+  .nums{flex-wrap:wrap}
+}
+@supports not (animation-timeline:scroll()){*{animation-timeline:auto!important}.h-txt,.frase .w,.t-txt,.agente,.kb .llega,.riel,.tira,.fila,.rec li,.cuenta,.barra,.progreso,.video{animation:none!important}.frase .w{opacity:1}.video{position:relative;clip-path:none;height:70vh}.cuenta::before{content:attr(data-fin)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.frase .w{opacity:1}.cuenta::before{content:attr(data-fin)}}
+</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra"><b>Matías D'Agostino</b><span class="etq">Boceto C · Brasa</span><a class="cta" href="#contacto">Hablemos</a></header>
+<main>
+
+<!-- 1 · portada -->
+<section class="esc hero">
+  <div class="pant">
+    <div class="sol" aria-hidden="true"></div>
+    <div class="anillo" aria-hidden="true"></div><div class="anillo a2" aria-hidden="true"></div>
+    <div class="h-txt">
+      <h1 aria-label="Matías D'Agostino"><span class="l"><span>Matías</span></span><span class="l"><span>D'Agostino</span></span></h1>
+      <div class="h-fila"><p>Desarrollador <i class="s">Full-Stack</i></p><span class="disp">Disponible para trabajar</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · manifiesto -->
+<section class="esc mani">
+  <div class="pant">
+    <p class="mono">Qué hago</p>
+    <p class="frase" data-partir>Hago sistemas completos, de la base de datos a la *pantalla.* APIs, interfaces y apps que la gente *usa.* Hoy construyo un Espacio donde personas y agentes de IA trabajan *juntos.*</p>
+  </div>
+</section>
+
+<!-- 3 · Teire -->
+<section class="esc teire">
+  <div class="pant">
+    <div class="t-txt">
+      <p class="t-et">{{ICONO}}<span>Proyecto destacado · useteire.app</span></p>
+      <h2>Teire</h2>
+      <p class="lead">Un Espacio en vivo donde tu gente y <i class="s">tus agentes de IA</i> arman proyectos juntos.</p>
+    </div>
+    <div class="cielo" aria-hidden="true">
+      <svg class="lineas" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <line x1="50" y1="50" x2="16" y2="14"/><line x1="50" y1="50" x2="86" y2="12"/><line x1="50" y1="50" x2="96" y2="56"/>
+        <line x1="50" y1="50" x2="80" y2="92"/><line x1="50" y1="50" x2="18" y2="90"/><line x1="50" y1="50" x2="4" y2="52"/>
+      </svg>
+      <div class="centro">
+        <div class="cab">{{ICONO}}Rediseño web<span class="vivo">en vivo</span></div>
+        <div class="kb">
+          <div><h6>Por hacer</h6><span style="--c:#5FD4A0">Modo oscuro</span><span class="llega" style="--c:#4FA3FF;--a:30%">Textos en inglés</span></div>
+          <div><h6>Haciendo</h6><span class="llega" style="--c:#FF9A5C;--a:20%">Portada nueva</span><span class="llega" style="--c:#4FA3FF;--a:36%">Accesibilidad</span></div>
+          <div><h6>Listo</h6><span class="llega" style="--c:#A592FF;--a:42%">Tests de la API ✓</span></div>
+        </div>
+      </div>
+      <span class="agente" style="--x:16%;--y:14%;--c:#5FD4A0;--d:0s;--a0:6%"><i>T</i>tato <small>· vos</small></span>
+      <span class="agente" style="--x:86%;--y:12%;--c:#FF9A5C;--d:-1s;--a0:12%"><i>C</i>Claude Code <small>· jefe</small></span>
+      <span class="agente" style="--x:96%;--y:56%;--c:#A592FF;--d:-2s;--a0:18%"><i>X</i>Codex <small>· tests</small></span>
+      <span class="agente" style="--x:80%;--y:92%;--c:#4FA3FF;--d:-3s;--a0:24%"><i>G</i>Gemini <small>· textos</small></span>
+      <span class="agente" style="--x:18%;--y:90%;--c:#F2D06B;--d:-4s;--a0:30%"><i>A</i>Ana <small>· diseño</small></span>
+      <span class="agente" style="--x:4%;--y:52%;--c:#E1E1E1;--d:-5s;--a0:36%"><i>⌘</i>Cursor</span>
+    </div>
+    <div class="video">
+      <video src="../../public/media/isla-en-accion.mp4" muted loop autoplay playsinline></video>
+      <div class="v-txt">
+        <h3>Y la isla,<br><i class="s">de verdad.</i></h3>
+        <div class="nums">
+          <div><b>1.300+</b>descargas desde octubre</div>
+          <div><b><span class="cuenta" style="--fin:100" data-fin="100"></span>+</b>versiones publicadas</div>
+          <div><b><span class="cuenta" style="--fin:50" data-fin="50"></span>+</b>herramientas MCP</div>
+          <div><b>0</b>publicidad</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · proyectos -->
+<section class="esc proy-esc">
+  <div class="pant">
+    <div class="riel">
+      <div class="panel intro"><h2>Más <i class="s">proyectos</i></h2><p>Trabajos de la tecnicatura, de punta a punta, con el código en GitHub.</p></div>
+      <article class="panel" style="--c:#8B6CFF"><span class="gota"></span><span class="idx">01</span><div class="abajo"><div><span class="tag">Trabajo final · UTN</span><h3>Viringo's Bar</h3><p>Reservas de un bar y gestión de señas, con backend en Spring y base MySQL.</p><a class="boton" href="#">Ver código ↗</a></div><ul><li>Java</li><li>Spring Boot</li><li>MySQL</li><li>TypeScript</li></ul></div></article>
+      <article class="panel" style="--c:#5FD4A0"><span class="gota"></span><span class="idx">02</span><div class="abajo"><div><span class="tag">Programación 4 · UTN</span><h3>Food Store</h3><p>API REST en FastAPI y web en React con TypeScript: catálogo, carrito y pedidos.</p><a class="boton" href="#">Ver código ↗</a></div><ul><li>Python</li><li>FastAPI</li><li>React</li><li>Tailwind</li></ul></div></article>
+      <article class="panel" style="--c:#FF6B4A"><span class="gota"></span><span class="idx">03</span><div class="abajo"><div><span class="tag">Metodología de Sistemas II</span><h3>Gestión de solicitudes</h3><p>Refactoring seguro con pruebas: el código cambia, lo que hace no.</p><a class="boton" href="#">Ver código ↗</a></div><ul><li>Python</li><li>pytest</li></ul></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · en video -->
+<section class="vids">
+  <div class="cabeza"><h2>En <i class="s">video</i></h2><p>Videos de programación: muestro cada trabajo funcionando, recorro el código y explico cómo lo pensé.</p></div>
+  <div class="tira">
+    <a class="vid" href="#"><img src="{{TH__TogzDXgydc}}" alt=""><span class="dur">8:02</span><span class="play"></span><span class="txt"><b>Food Store, entrega final</b><small>Programación 4</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_q6uBtucuSU8}}" alt=""><span class="dur">19:54</span><span class="play"></span><span class="txt"><b>Food Store, backend y frontend</b><small>Programación 4</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_8cQjU15Impg}}" alt=""><span class="dur">13:04</span><span class="play"></span><span class="txt"><b>Refactoring con pruebas</b><small>Metodología de Sistemas II</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_B-gp8vWoR1g}}" alt=""><span class="dur">7:25</span><span class="play"></span><span class="txt"><b>Programación orientada a objetos</b><small>Programación 4</small></span></a>
+  </div>
+  <div class="tira dos">
+    <a class="vid" href="#"><img src="{{TH_Nve0rOlY0BQ}}" alt=""><span class="dur">11:19</span><span class="play"></span><span class="txt"><b>Java y JPA</b><small>Programación</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_BQmNQFKR354}}" alt=""><span class="dur">12:02</span><span class="play"></span><span class="txt"><b>Búsqueda y ordenamiento</b><small>Programación</small></span></a>
+    <a class="vid" href="#"><img src="{{TH__TogzDXgydc}}" alt=""><span class="dur">8:02</span><span class="play"></span><span class="txt"><b>Food Store, entrega final</b><small>Programación 4</small></span></a>
+    <a class="vid" href="#"><img src="{{TH_8cQjU15Impg}}" alt=""><span class="dur">13:04</span><span class="play"></span><span class="txt"><b>Refactoring con pruebas</b><small>Metodología de Sistemas II</small></span></a>
+  </div>
+</section>
+
+<!-- 6 · stack -->
+<section class="stack">
+  <div class="fila"><span>Java</span><span class="on">Python</span><span>Spring</span><span class="acc">FastAPI</span><span>Node.js</span><span class="on">MySQL</span><span>MongoDB</span></div>
+  <div class="fila dos"><span class="on">TypeScript</span><span>React</span><span class="acc">Tailwind</span><span>Vite</span><span class="on">Tauri</span><span>Supabase</span><span>Linux</span><span>Git</span></div>
+  <div class="pie-stack"><div><b>Backend y datos</b>APIs y modelado de bases de datos.</div><div><b>Frontend</b>Interfaces modernas y responsivas.</div><div><b>Herramientas</b>Linux, versiones y entregas por sprints.</div></div>
+</section>
+
+<!-- 7 · recorrido -->
+<section class="rec">
+  <h2>Recorrido</h2>
+  <ol>
+    <li><span class="n">01</span><h3>UTN</h3><p>Técnico Universitario en Programación: Java, Python, bases de datos y trabajo en equipo.</p></li>
+    <li><span class="n">02</span><h3>Primeros sistemas</h3><p>Trabajos integradores con backend, frontend y base de datos, como Viringo's Bar y Food Store.</p></li>
+    <li><span class="n">03</span><h3>Teire</h3><p>Un Espacio en vivo para personas y agentes de IA. 4 sistemas y más de 100 versiones.</p></li>
+    <li><span class="n">04</span><h3>Hoy</h3><p>Disponible para empleo, freelance, colaboraciones y consultoría.</p></li>
+  </ol>
+</section>
+
+<!-- 8 · contacto -->
+<section class="contacto" id="contacto">
+  <div class="sol" aria-hidden="true"></div>
+  <div>
+    <h2>¿Hablamos<i class="s">?</i></h2>
+    <a class="mail" href="mailto:codewtato@gmail.com"><span>codewtato@gmail.com ↗</span></a>
+    <div class="datos"><div><span>WhatsApp</span>+54 9 343 501 5897</div><div><span>GitHub</span>codewtato</div><div><span>LinkedIn</span>matias-d-agostino</div></div>
+  </div>
+  <div class="pie"><span>Matías D'Agostino · Desarrollador Full-Stack</span><span>Paraná, Entre Ríos</span></div>
+</section>
+</main>
+<script>
+// Parte el manifiesto en palabras; cada una se prende en su tramo del scroll. *palabra* = acento.
+document.querySelectorAll('[data-partir]').forEach(function(p){
+  var ws=p.textContent.trim().split(/\s+/);
+  p.style.setProperty('--paso',(88/ws.length).toFixed(2)+'%');
+  p.innerHTML=ws.map(function(w,i){var a=/^\*.*\*$/.test(w);w=w.replace(/\*/g,'');
+    return '<span class="w'+(a?' acento':'')+'" style="--i:'+i+'">'+w+'</span>';}).join(' ');
+});
+</script>
+</body>
+</html>
