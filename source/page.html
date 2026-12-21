@@ -377,10 +377,10 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
 .s-pasos i::after{content:"";display:block;height:100%;width:calc(clamp(0,(var(--p)*3 - var(--k)),1)*100%);background:var(--violeta)}
 @media (max-width:820px){
   /* en angosto la palabra se abre hacia arriba y abajo */
-  .capa{--abreY:min(24svh,190px)}
+  .capa{--abreY:min(15svh,120px)}
   .mitad{font-size:clamp(64px,24vw,140px)}
-  .mitad.izq{right:auto;left:50%;transform-origin:50% 0;transform:translate(-50%,calc(-50% - var(--q)*var(--abreY))) rotateX(calc(var(--q)*-38deg))}
-  .mitad.der{left:50%;transform-origin:50% 100%;transform:translate(-50%,calc(-50% + var(--q)*var(--abreY))) rotateX(calc(var(--q)*38deg))}
+  .mitad.izq{right:auto;left:50%;transform-origin:50% 0;transform:translate(-50%,calc(-100% - var(--q)*var(--abreY))) rotateX(calc(var(--q)*-38deg))}
+  .mitad.der{left:50%;transform-origin:50% 100%;transform:translate(-50%,calc(var(--q)*var(--abreY))) rotateX(calc(var(--q)*38deg))}
   .hueco{width:calc(100% - 2*var(--margen))}
 }
 
