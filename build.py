@@ -8,7 +8,7 @@ from pathlib import Path
 
 SITE = "https://matiasdagostino.me"
 TITLE = "Matías D'Agostino, Desarrollador Full-Stack"
-DESC = "Desarrollador Full-Stack de Paraná, Argentina. Creador de Teire, una app gratuita para organizar tu día. APIs, bases de datos e interfaces."
+DESC = "Desarrollador Full-Stack de Paraná, Argentina. APIs, bases de datos, interfaces y apps publicadas."
 
 root = Path(__file__).resolve().parent
 src = (root / "source" / "page.html").read_text(encoding="utf-8")

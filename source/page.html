@@ -1,9 +1,11 @@
 <title>Portfolio Matías D'Agostino</title>
-<meta name="description" content="Portfolio de Matías D'Agostino, desarrollador Full-Stack de Paraná, Argentina. Creador de Teire.">
+<meta name="description" content="Portfolio de Matías D'Agostino, desarrollador Full-Stack de Paraná, Argentina.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
+/* sin barra de scroll a la vista: la isla y las barras de cada escena ya marcan el avance */
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 /* Escenas que reaccionan al scroll.
    Cada .esc es una pista alta (--alto, en pantallas) con una .pantalla pegada adentro (sticky).
    El script publica el avance de cada pista en --p (0 a 1) y prende .on en lo que tiene data-desde / data-hasta.
@@ -422,7 +424,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
     <div class="pantalla">
       <h2 class="solo-lector" data-t="m_que">Qué hago</h2>
       <p class="frase" id="frase"></p>
-      <p class="frase-pie mono" data-t="frase_pie">Técnico en Programación · UTN · creador de Teire</p>
+      <p class="frase-pie mono" data-t="frase_pie">Técnico en Programación · UTN · Paraná, Entre Ríos</p>
     </div>
   </section>
 
@@ -576,7 +578,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
     <div class="pantalla">
       <div class="rec-izq">
         <h2 data-t="rec_h">Recorrido</h2>
-        <p data-t="about_lead">Técnico en Programación y creador de Teire.</p>
+        <p data-t="about_lead">Técnico en Programación. Hago sistemas completos, de la base de datos a la pantalla.</p>
       </div>
       <ol class="tl">
         <li class="hito" data-desde=".05"><h3>UTN</h3><p data-t="h1p">Técnico Universitario en Programación. La base: Java, Python, bases de datos y trabajo en equipo.</p></li>
@@ -650,7 +652,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
       avail:"Disponible para trabajar",role:"Desarrollador Full-Stack",
       hero_p:"Programo el sistema completo y lo publico para que lo use gente.",scroll:"Deslizá",
       frase:"Programo el sistema *completo*, lo *publico* y lo usa *gente* *de* *verdad.*",
-      frase_pie:"Técnico en Programación · UTN · creador de Teire",
+      frase_pie:"Técnico en Programación · UTN · Paraná, Entre Ríos",
       tei_label:"Proyecto destacado",tei_lead:"Una app gratuita para organizar tu día y compartirlo con tu gente.",
       tei_visit:"Visitar Teire",tei_dl:"Descargas en GitHub",
       app_hoy:"Hoy",app_cosas:"3 cosas",app_hechas:"hechas",app_t1:"Mandar el informe",app_t2:"Llamar a Mateo",app_t3:"Fotos del viaje",app_t4:"Comprar pan",
@@ -675,7 +677,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
       c1h:"Backend y datos",c1p:"APIs y modelado de bases de datos relacionales y no relacionales.",
       c2p:"Interfaces modernas y responsivas, con arquitectura modular.",
       c3h:"Herramientas",c3a:"HERRA",c3b:"MIENTAS",c3p:"Entornos Linux, control de versiones y entregas por sprints.",
-      rec_h:"Recorrido",about_lead:"Técnico en Programación y creador de Teire.",
+      rec_h:"Recorrido",about_lead:"Técnico en Programación. Hago sistemas completos, de la base de datos a la pantalla.",
       h1p:"Técnico Universitario en Programación. La base: Java, Python, bases de datos y trabajo en equipo.",
       h2h:"Primeros sistemas",h2p:"Trabajos integradores con backend, frontend y base de datos, como Viringo's Bar y Food Store.",
       h3p:"Mi app, del servidor al instalador: 4 sistemas, 79 versiones en 4 semanas y más de 700 descargas.",
@@ -701,7 +703,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
       avail:"Available for work",role:"Full-Stack Developer",
       hero_p:"I build the whole system and ship it for real people to use.",scroll:"Scroll",
       frase:"I build the *whole* system, I *ship* it, and *real* *people* use it.",
-      frase_pie:"Programming technician · UTN · creator of Teire",
+      frase_pie:"Programming technician · UTN · Paraná, Argentina",
       tei_label:"Featured project",tei_lead:"A free app to organize your day and share it with your people.",
       tei_visit:"Visit Teire",tei_dl:"Downloads on GitHub",
       app_hoy:"Today",app_cosas:"3 things",app_hechas:"done",app_t1:"Send the report",app_t2:"Call Mateo",app_t3:"Trip photos",app_t4:"Buy bread",
@@ -726,7 +728,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
       c1h:"Backend and data",c1p:"APIs and modeling of relational and non-relational databases.",
       c2p:"Modern, responsive interfaces with modular architecture.",
       c3h:"Tools",c3a:"TO",c3b:"OLS",c3p:"Linux environments, version control and sprint-based delivery.",
-      rec_h:"Path",about_lead:"Programming technician and creator of Teire.",
+      rec_h:"Path",about_lead:"Programming technician. I build complete systems, from the database to the screen.",
       h1p:"University Technician in Programming. The base: Java, Python, databases and teamwork.",
       h2h:"First systems",h2p:"Integrative projects with backend, frontend and database, like Viringo's Bar and Food Store.",
       h3p:"My app, from the server to the installer: 4 systems, 79 releases in 4 weeks and over 700 downloads.",
