@@ -337,14 +337,12 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
 #recorrido .pantalla{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,5vw,80px);padding:90px var(--margen) 40px}
 .rec-izq h2{margin:0;font-weight:700;font-size:clamp(40px,6.6vw,108px);line-height:.88;letter-spacing:-.055em}
 .rec-izq p{margin:18px 0 0;font-size:clamp(20px,2.3vw,34px);line-height:1.1;letter-spacing:-.03em;font-weight:600;max-width:18ch;text-wrap:balance}
-.tl{position:relative;list-style:none;margin:0;padding:0 0 0 42px;display:grid;gap:clamp(22px,5svh,46px)}
-.tl::before,.tl::after{content:"";position:absolute;left:9px;top:8px;width:2px;border-radius:2px}
-.tl::before{bottom:8px;background:rgba(255,255,255,.14)}
-.tl::after{height:calc(clamp(0,var(--p)*1.15,1)*(100% - 16px));background:var(--violeta-t)}
-.hito{position:relative;opacity:.32;transition:opacity .45s}
+.tl{list-style:none;margin:0;padding:0;display:grid;border-bottom:1px solid rgba(255,255,255,.14)}
+.hito{position:relative;display:grid;grid-template-columns:clamp(44px,5vw,72px) 1fr;gap:clamp(10px,1.5vw,20px);padding:clamp(14px,2.6svh,24px) 0;border-top:1px solid rgba(255,255,255,.14);opacity:.3;transition:opacity .45s}
+.hito::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--violeta-t);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--salida)}
 .hito.on{opacity:1}
-.hito::before{content:"";position:absolute;left:-40px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--noche);border:2px solid #4A4656;transition:background .3s,border-color .3s,box-shadow .3s}
-.hito.on::before{background:var(--violeta);border-color:var(--violeta-t);box-shadow:0 0 0 6px rgba(106,69,255,.2)}
+.hito.on::before{transform:none}
+.hito .n{font:600 13px/1 var(--mono);color:var(--violeta-t);padding-top:.55em}
 .hito h3{margin:0;font-weight:700;font-size:clamp(22px,2.4vw,34px);letter-spacing:-.035em;line-height:1.05}
 .hito p{margin:6px 0 0;color:var(--suave);font-size:clamp(14px,1.25vw,17px);max-width:40ch}
 .sobre-sec{position:relative;background:linear-gradient(180deg,rgba(9,9,12,0),var(--noche) 40%)}
@@ -681,10 +679,10 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
         <p data-t="about_lead">Técnico en Programación. Hago sistemas completos, de la base de datos a la pantalla.</p>
       </div>
       <ol class="tl">
-        <li class="hito" data-desde=".05"><h3>UTN</h3><p data-t="h1p">Técnico Universitario en Programación. La base: Java, Python, bases de datos y trabajo en equipo.</p></li>
-        <li class="hito" data-desde=".3"><h3 data-t="h2h">Primeros sistemas</h3><p data-t="h2p">Trabajos integradores con backend, frontend y base de datos, como Viringo's Bar y Food Store.</p></li>
-        <li class="hito" data-desde=".55"><h3>Teire</h3><p data-t="h3p">Mi app, del servidor al instalador: 4 sistemas, 79 versiones en 4 semanas y más de 700 descargas.</p></li>
-        <li class="hito" data-desde=".8"><h3 data-t="h4h">Hoy</h3><p data-t="h4p">Disponible para empleo, freelance, colaboraciones y consultoría.</p></li>
+        <li class="hito" data-desde=".05"><span class="n">01</span><div><h3>UTN</h3><p data-t="h1p">Técnico Universitario en Programación. La base: Java, Python, bases de datos y trabajo en equipo.</p></div></li>
+        <li class="hito" data-desde=".3"><span class="n">02</span><div><h3 data-t="h2h">Primeros sistemas</h3><p data-t="h2p">Trabajos integradores con backend, frontend y base de datos, como Viringo's Bar y Food Store.</p></div></li>
+        <li class="hito" data-desde=".55"><span class="n">03</span><div><h3>Teire</h3><p data-t="h3p">Mi app, del servidor al instalador: 4 sistemas, 79 versiones en 4 semanas y más de 700 descargas.</p></div></li>
+        <li class="hito" data-desde=".8"><span class="n">04</span><div><h3 data-t="h4h">Hoy</h3><p data-t="h4p">Disponible para empleo, freelance, colaboraciones y consultoría.</p></div></li>
       </ol>
     </div>
   </section>
