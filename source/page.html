@@ -2,519 +2,969 @@
 <meta name="description" content="Portfolio de Matías D'Agostino, desarrollador Full-Stack de Paraná, Argentina. Creador de Teire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: one committed light world (warm grey paper, black, one electric violet). 12-column grid is visible in the hero;
-   sections are ruled cells. The page is about Matías: name first, then who he is, then Teire as the main proof of work. */
+/* Escenas que reaccionan al scroll.
+   Cada .esc es una pista alta (--alto, en pantallas) con una .pantalla pegada adentro (sticky).
+   El script publica el avance de cada pista en --p (0 a 1) y prende .on en lo que tiene data-desde / data-hasta.
+   Todo lo que se mueve sale de --p con calc(); el resto es HTML y CSS común.
+   .quieto (vista simple o "reducir movimiento") muestra lo mismo sin pistas ni animaciones. */
 :root{
-  --paper:#F1F1EE; --ink:#0B0B0B; --vio:#5A2BFF; --dim:#5C5C58; --rule:#0B0B0B;
+  --noche:#09090C; --noche-2:#131119; --superficie:#17151E; --borde:#2A2733;
+  --tinta:#F2F0EA; --suave:#ABA7B8; --tenue:#7C7889;
+  --violeta:#6A45FF; --violeta-t:#A592FF; --verde:#5FD4A0;
+  --papel:#ECEAE4; --tinta-p:#0E0D12; --suave-p:#55525E;
   --f:'Familjen Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --gl:max(16px,env(safe-area-inset-left,0px),calc((100cqw - 1600px)/2));
-  --gr:max(16px,env(safe-area-inset-right,0px),calc((100cqw - 1600px)/2));
-  color-scheme:light;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --margen:clamp(18px,4.2vw,64px);
+  --salida:cubic-bezier(.16,1,.3,1);
+  --g:0;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:20}
+html{background:var(--noche);overflow-x:clip}
+body{margin:0;background:var(--noche);color:var(--tinta);font-family:var(--f);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--vio);outline-offset:3px}
-.tei :focus-visible{outline-color:#fff}
-.contact :focus-visible{outline-color:#fff}
-.page{container-type:inline-size}
-.pad{padding-left:var(--gl);padding-right:var(--gr)}
-section[id]{scroll-margin-top:56px}
-.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--paper);padding:10px 16px;z-index:60;border-radius:999px}
-.skip:focus{left:16px}
+button{font:inherit;color:inherit}
+img,video{max-width:100%}
+:focus-visible{outline:2px solid var(--violeta-t);outline-offset:3px;border-radius:6px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.saltar{position:absolute;left:-999px;top:8px;background:var(--tinta);color:var(--noche);padding:10px 16px;z-index:90;border-radius:999px;font-weight:600}
+.saltar:focus{left:16px}
 
-/* preloader (outside .page so fixed is relative to the viewport) */
-.pre{position:fixed;inset:0;z-index:50;background:var(--ink);color:var(--paper);display:flex;align-items:flex-end;justify-content:space-between;padding:clamp(16px,3vw,32px);transition:transform .8s cubic-bezier(.76,0,.24,1)}
-.pre.done{transform:translateY(-101%)}
-.pre[hidden]{display:none}
-.pre b{font-weight:700;font-size:clamp(90px,26vw,360px);line-height:.8;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
-.pre span{font-size:15px;font-weight:500;margin-bottom:.4em}
+/* ---------- fondo: resplandores que se mueven con el scroll ---------- */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;transition:opacity .8s}
+.aurora i{position:absolute;width:80vmax;height:80vmax;border-radius:50%;will-change:transform}
+.aurora .a1{left:-30vmax;top:-34vmax;background:radial-gradient(closest-side,rgba(38,140,116,.42),rgba(38,140,116,0));transform:translate3d(calc(var(--g)*55vw),calc(var(--g)*70vh),0)}
+.aurora .a2{right:-34vmax;top:-20vmax;background:radial-gradient(closest-side,rgba(52,74,200,.40),rgba(52,74,200,0));transform:translate3d(calc(var(--g)*-40vw),calc(var(--g)*55vh),0)}
+.aurora .a3{left:10vw;bottom:-52vmax;background:radial-gradient(closest-side,rgba(106,69,255,.30),rgba(106,69,255,0));transform:translate3d(calc(var(--g)*20vw),calc(var(--g)*-60vh),0)}
+.grano{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pagina{position:relative;z-index:2}
 
-/* nav */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--paper);border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:12px;font-weight:600;font-size:15px}
-.nav .links{display:flex;align-items:center;gap:clamp(12px,3vw,34px)}
-.nav a{text-decoration:none;position:relative;padding-block:2px}
-.nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--vio);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.nav a:hover::after{transform:scaleX(1)}
-.nav .name{transition:opacity .3s}
-body.hero-in .nav .name{opacity:0;pointer-events:none}
-.nav .nav-cta{padding:8px 14px;font-size:13px;transition:opacity .3s,background .2s,color .2s}
-.nav a.chip::after{display:none}
-body.hero-in .nav .nav-cta{opacity:0;pointer-events:none}
-.lang{font:600 13px/1 var(--f);background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);border:0;border-radius:999px;padding:8px 12px;cursor:pointer;transition:background .2s,color .2s}
-.lang:hover{background:var(--ink);color:var(--paper)}
-@media (max-width:620px){.nav .links{font-size:13px}.nav .name{display:none}.nav{justify-content:flex-end}.nav .nav-cta{display:none}}
-
-/* hero */
-.hero{position:relative;min-height:clamp(560px,min(62cqw,calc(100svh - 56px)),760px);padding-block:clamp(16px,3cqw,32px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border-bottom:1.5px solid var(--ink);background-image:repeating-linear-gradient(90deg,rgba(11,11,11,.08) 0 1px,transparent 1px calc(100%/12))}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero-top,.hero-main,.hero-foot{position:relative}
-.hero-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600;font-size:clamp(13px,1.5cqw,15px);pointer-events:none}
-.hero-links{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px clamp(12px,2.4cqw,28px)}
-.hero-links a{pointer-events:auto;text-decoration:none}
-.hero-links a:hover{text-decoration:underline;text-underline-offset:3px}
-.avail{display:inline-flex;align-items:center;gap:8px;background:var(--vio);color:#fff;padding:7px 14px;border-radius:999px;font-weight:600;font-size:13px;pointer-events:none}
-.avail::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.avail::before{animation:none}}
-.hero-main{pointer-events:none}
-.hero h1{margin:0;font-weight:700;font-size:clamp(60px,14.6cqw,230px);line-height:.86;letter-spacing:-.06em}
-.hero .role{margin:clamp(14px,2cqw,26px) 0 0;font-size:clamp(22px,3.4cqw,50px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
-.hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-.hero-foot p{margin:0;max-width:28ch;font-size:clamp(18px,2.4cqw,32px);font-weight:600;letter-spacing:-.025em;line-height:1.1;pointer-events:none;text-wrap:balance}
-.chips{display:flex;gap:10px;flex-wrap:wrap}
-.chip{background:var(--vio);color:#fff;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none;transition:background .2s,color .2s}
-.chip.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.chip.line:hover{background:var(--ink);color:var(--paper)}
-a.chip:not(.line):hover{background:var(--ink)}
-
-/* section head */
-.sec{border-bottom:1.5px solid var(--ink)}
-.sec-head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding-block:clamp(28px,5cqw,64px) clamp(16px,2.6cqw,32px);align-items:end}
-.sec-head h2{grid-column:1/9;margin:0;font-weight:700;font-size:clamp(36px,8.4cqw,120px);line-height:.88;letter-spacing:-.055em}
-.sec-head p{grid-column:9/13;margin:0;color:var(--dim);font-size:clamp(14px,1.5cqw,16px);max-width:34ch}
-@media (max-width:760px){.sec-head h2,.sec-head p{grid-column:1/-1}}
-
-/* teire */
-.tei{background:var(--ink);color:var(--paper);border-bottom:1.5px solid var(--ink)}
-.tei-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:clamp(18px,3cqw,32px);font-weight:600;font-size:clamp(13px,1.5cqw,15px)}
-.tei-top span:first-child{display:inline-flex;align-items:center;gap:10px;color:#B7A6FF}
-.tei-top img{width:26px;height:26px;border-radius:7px}
-.tei-word{margin:clamp(8px,2cqw,24px) 0 0;font-weight:700;font-size:clamp(72px,15cqw,230px);line-height:.8;letter-spacing:-.07em;padding-bottom:.04em}
-.tei-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(16px,3cqw,40px);padding-block:clamp(24px,4cqw,56px) clamp(24px,4cqw,48px);border-top:1px solid #3A3A3A;margin-top:clamp(16px,3cqw,40px)}
-.tei-lead{grid-column:1/8;margin:0;font-size:clamp(24px,3.6cqw,50px);line-height:1.06;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
-.tei-grid .chips{grid-column:1/8}
-.tei-facts{grid-column:9/13;grid-row:1/3;margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 20px;align-content:start;font-size:clamp(14px,1.5cqw,16px)}
-.tei-facts dt{color:#9A9A95}
-.tei-facts dd{margin:0}
-.tei .chip.line{color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--paper)}
-.tei .chip.line:hover{background:var(--paper);color:var(--ink)}
-.tei .chip:not(.line):hover{background:var(--paper);color:var(--ink)}
-.vid{position:relative;margin:0;border:1px solid #3A3A3A;border-radius:10px;overflow:hidden;background:#06080A}
-.vid video,.vid img{display:block;width:100%;height:auto;aspect-ratio:1000/470}
-.vbtn{position:absolute;right:12px;bottom:12px;font:600 13px/1 var(--f);color:#fff;background:rgba(11,11,11,.7);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 14px;cursor:pointer;transition:background .2s}
-.vbtn:hover{background:rgba(11,11,11,.95)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(24px,4cqw,56px);border-top:1px solid #3A3A3A}
-.stat{padding:clamp(16px,2.4cqw,32px) clamp(12px,2cqw,28px) clamp(18px,3cqw,36px);display:flex;flex-direction:column;gap:6px}
-.stat:not(:first-child){border-left:1px solid #3A3A3A}
-.stat:first-child{padding-left:0}
-.stat b{font-weight:700;font-size:clamp(44px,8cqw,112px);line-height:.9;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
-.stat span{color:#A5A5A0;font-size:clamp(13px,1.45cqw,15px);max-width:22ch}
-.feat-h{margin:clamp(28px,4.4cqw,60px) 0 clamp(12px,1.8cqw,22px);font-size:clamp(20px,2.6cqw,32px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
-.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #3A3A3A;margin-bottom:clamp(28px,5cqw,64px)}
-.feat div{padding:clamp(16px,2.6cqw,32px) clamp(0px,.5cqw,8px) clamp(18px,3cqw,36px);border-bottom:1px solid #3A3A3A;display:flex;flex-direction:column;gap:6px}
-.feat div:not(:nth-child(3n+1)){padding-left:clamp(14px,2.6cqw,32px);border-left:1px solid #3A3A3A}
-.feat h3{margin:0;font-size:clamp(18px,2.4cqw,28px);font-weight:600;letter-spacing:-.025em;line-height:1.1}
-.feat p{margin:0;color:#A5A5A0;font-size:clamp(13px,1.45cqw,15px);max-width:34ch}
+/* ---------- barra: nombre, la isla y los botones ---------- */
+.barra{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px var(--margen);pointer-events:none}
+.barra>*{pointer-events:auto}
+.marca{font-weight:700;font-size:15px;letter-spacing:-.02em;text-decoration:none;padding:9px 0;color:var(--tinta);transition:color .3s}
+body[data-zona="stack"] .marca{color:var(--tinta-p)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(18,17,24,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tinta);font:600 13px/1 var(--f);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{background:rgba(40,37,52,.9)}
+.pill.v{background:var(--violeta);border-color:var(--violeta);color:#fff}
+.pill.v:hover{background:#7B5BFF}
+.pill.wa{background:var(--verde);border-color:var(--verde);color:#08130F}
+.barra-der{display:flex;gap:6px}
+.isla-caja{position:absolute;left:50%;top:14px;transform:translateX(-50%)}
+.isla{height:40px;padding:0 14px 0 6px;gap:10px;overflow:hidden;transition:width .45s var(--salida),background .25s}
+.isla img{width:28px;height:28px;border-radius:9px;flex:none}
+.isla-txt{display:inline-flex;gap:6px;align-items:baseline}
+.isla-det{color:var(--violeta-t)}
+.isla-ic{width:14px;display:grid;gap:3px;margin-left:2px}
+.isla-ic i{display:block;height:1.5px;background:currentColor;border-radius:2px;transition:transform .3s}
+.isla[aria-expanded="true"] .isla-ic i:first-child{transform:translateY(2.25px) rotate(45deg)}
+.isla[aria-expanded="true"] .isla-ic i:last-child{transform:translateY(-2.25px) rotate(-45deg)}
+.isla.pulso{animation:pulso .5s var(--salida)}
+@keyframes pulso{40%{transform:scale(1.045)}}
+.menu{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));background:rgba(18,17,24,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:8px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.menu a{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-radius:14px;text-decoration:none;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.menu a span{font:500 11px var(--mono);color:var(--tenue);letter-spacing:.05em}
+.menu a:hover,.menu a.activo{background:rgba(255,255,255,.07)}
+.menu a.activo span{color:var(--violeta-t)}
 @media (max-width:760px){
-  .tei-lead,.tei-grid .chips{grid-column:1/-1}
-  .tei-facts{grid-column:1/-1;grid-row:auto}
-  .feat{grid-template-columns:1fr}
-  .feat div:not(:nth-child(3n+1)){padding-left:0;border-left:0}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stat:nth-child(odd){border-left:0;padding-left:0}
-  .stat:nth-child(n+3){border-top:1px solid #3A3A3A}
+  .marca{display:none}
+  .isla-caja{left:var(--margen);transform:none}
+  .menu{left:0;transform:none}
+  .barra{justify-content:flex-end}
+  #ctaBarra{display:none}
 }
 
-/* github strip */
-.gh-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:clamp(18px,3cqw,32px);font-size:clamp(16px,2cqw,22px);font-weight:600;letter-spacing:-.02em}
+/* ---------- motor de escenas ---------- */
+.esc{position:relative;height:calc(var(--alto,200)*1svh);--p:0}
+.pantalla{position:sticky;top:0;height:100svh;overflow:hidden}
+.aparece{opacity:0;transform:translateY(16px);transition:opacity .55s var(--salida),transform .7s var(--salida)}
+.aparece.on{opacity:1;transform:none}
+.swap>span{display:none}.swap>span.on{display:inline}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;background:var(--violeta);color:#fff;transition:background .2s,color .2s,box-shadow .2s}
+.chip:hover{background:#7B5BFF}
+.chip.linea{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(242,240,234,.55);color:var(--tinta)}
+.chip.linea:hover{background:var(--tinta);color:var(--noche)}
 
-/* about */
-.about{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding-bottom:clamp(36px,6cqw,80px)}
-.about .lead{grid-column:1/8;margin:0 0 clamp(18px,3cqw,36px);font-size:clamp(24px,3.7cqw,52px);line-height:1.06;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
-.about .body{grid-column:1/7;margin:0;color:var(--dim);font-size:clamp(15px,1.7cqw,18px);line-height:1.55;max-width:54ch}
-.now{grid-column:8/13;grid-row:1/3;margin:0;display:grid;grid-template-columns:auto 1fr;gap:0;align-content:start;border-top:1.5px solid var(--ink)}
-.now dt,.now dd{padding:14px 0;border-bottom:1px solid var(--ink);margin:0}
-.now dt{font-weight:600;padding-right:24px}
-@media (max-width:760px){.about .lead,.about .body{grid-column:1/-1}.now{grid-column:1/-1;grid-row:auto;margin-top:16px}}
+/* ---------- 1 · portada ---------- */
+#inicio .pantalla{display:flex;flex-direction:column;justify-content:space-between;padding:86px var(--margen) clamp(20px,3svh,34px)}
+.ini-top{display:flex;justify-content:space-between;align-items:center;gap:10px 18px;flex-wrap:wrap;font-weight:600;font-size:14px;transition:opacity .3s}
+.ini-top .links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ini-top a{text-decoration:none}
+.ini-top a:hover{text-decoration:underline;text-underline-offset:3px}
+.disp{display:inline-flex;align-items:center;gap:8px;background:rgba(106,69,255,.18);border:1px solid rgba(165,146,255,.35);color:#D8D0FF;padding:7px 13px;border-radius:999px;font-size:13px}
+.disp::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 4px rgba(95,212,160,.18);animation:latido 2s infinite}
+@keyframes latido{50%{opacity:.4}}
+.vista-link{background:none;border:0;padding:0;cursor:pointer;font-weight:600;font-size:14px;color:var(--suave)}
+.vista-link:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+.ini-abajo{--s:clamp(0,calc((var(--p) - .18)/.5),1);transform:translateY(calc(var(--s)*-10svh)) scale(calc(1 - var(--s)*.08));transform-origin:left bottom;opacity:calc(1 - var(--s)*1.3)}
+.nombre{margin:0;font-weight:700;font-size:clamp(58px,15.8vw,250px);line-height:.84;letter-spacing:-.06em}
+.nombre .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.nombre .l{display:inline-block;transform:translateY(108%);animation:ola 1.1s var(--salida) forwards;animation-delay:calc(.15s + var(--i)*45ms)}
+@keyframes ola{to{transform:none}}
+.ini-fila{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-top:clamp(26px,4.5svh,44px)}
+.rol{margin:0;font-weight:600;font-size:clamp(22px,3vw,44px);letter-spacing:-.03em;line-height:1.05}
+.rol small{display:block;margin-top:10px;font-size:clamp(15px,1.4vw,19px);color:var(--suave);font-weight:500;letter-spacing:-.01em;max-width:34ch;line-height:1.3}
+.desliza{position:absolute;right:var(--margen);top:50%;writing-mode:vertical-rl;color:var(--tenue);opacity:calc(1 - var(--p)*6)}
+.puerta{--u:clamp(0,calc((var(--p) - .42)/.5),1);position:absolute;inset:0;background:var(--noche-2);clip-path:inset(calc((1 - var(--u))*50%) calc((1 - var(--u))*50%) round calc((1 - var(--u))*48px));pointer-events:none}
 
-/* stack cells */
-.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--ink)}
-.cell{padding:clamp(18px,3cqw,36px) clamp(16px,3cqw,32px) clamp(28px,5cqw,56px);border-right:1.5px solid var(--ink);min-height:clamp(180px,24cqw,300px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;transition:background .25s,color .25s}
-.cell:first-child{padding-left:var(--gl)}
-.cell:last-child{border-right:0;padding-right:var(--gr)}
-.cell:hover{background:var(--ink);color:var(--paper)}
-.cell h3{margin:0;font-weight:700;font-size:clamp(24px,3.6cqw,44px);letter-spacing:-.04em;line-height:1}
-.cell p{margin:0 0 10px;font-size:clamp(14px,1.55cqw,16px);line-height:1.45;max-width:30ch}
-.cell ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:600;font-size:clamp(14px,1.55cqw,16px)}
-.cell:hover p{color:#C9C9C4}
-@media (max-width:760px){.cells{grid-template-columns:1fr}.cell{border-right:0;border-bottom:1.5px solid var(--ink);min-height:0;padding-left:var(--gl);padding-right:var(--gr)}.cell:last-child{border-bottom:0}}
+/* ---------- 2 · qué hago ---------- */
+#que-hago .pantalla{background:var(--noche-2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 var(--margen);text-align:center}
+.frase{margin:0;max-width:20ch;font-weight:600;font-size:clamp(34px,5.6vw,92px);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
+.frase .w{opacity:clamp(.13,calc(var(--p)*var(--n)*1.3 - var(--i)),1)}
+.frase em{font-style:italic;color:var(--violeta-t)}
+.frase-pie{margin:clamp(24px,4svh,44px) 0 0;color:var(--suave);opacity:clamp(0,calc((var(--p) - .72)*5),1)}
 
-/* contact */
-.contact{background:var(--vio);color:#fff}
-.contact-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(20px,3cqw,40px);padding-block:clamp(36px,7cqw,96px)}
-.contact h2{grid-column:1/-1;margin:0;font-weight:700;font-size:clamp(44px,13cqw,200px);line-height:.84;letter-spacing:-.06em}
-.info{grid-column:1/6;display:flex;flex-direction:column;gap:18px;font-size:clamp(16px,1.9cqw,20px);min-width:0}
+/* ---------- 3 · teire (el momento estrella) ---------- */
+.teire{--t0:clamp(0,calc(var(--p)/.2),1);--t1:clamp(0,calc((var(--p) - .1)/.12),1);--tA:clamp(0,calc((var(--p) - .1)/.2),1);--t3:clamp(0,calc((var(--p) - .6)/.08),1)}
+.t-palabra{position:absolute;left:50%;top:50%;margin:0;font-weight:700;font-size:31vw;line-height:.8;letter-spacing:-.07em;white-space:nowrap;transform:translate(-50%,-50%) translateY(calc(var(--t0)*-30svh)) scale(calc(1 - var(--t0)*.5));opacity:calc(1 - var(--t0)*.9);pointer-events:none}
+.t-info{position:absolute;left:var(--margen);top:21svh;width:min(34vw,470px);opacity:var(--t1);transform:translateY(calc((1 - var(--t1))*30px))}
+.t-et{display:flex;align-items:center;gap:10px;color:var(--violeta-t);font-weight:600;font-size:14px;margin:0 0 14px}
+.t-et img{width:28px;height:28px;border-radius:8px}
+.t-et a{color:var(--suave);text-decoration:none}
+.t-et a:hover{color:var(--tinta)}
+.t-titulo{margin:0;font-weight:700;font-size:clamp(44px,5.5vw,84px);line-height:.9;letter-spacing:-.055em}
+.t-lead{margin:14px 0 22px;font-size:clamp(18px,1.7vw,24px);line-height:1.2;letter-spacing:-.02em;font-weight:600;color:#DEDAE6;text-wrap:balance}
+.t-esc{position:absolute;right:var(--margen);top:15svh;width:min(52vw,780px);height:58svh}
+.ventana{position:absolute;inset:0;display:flex;flex-direction:column;background:rgba(19,18,25,.92);border:1px solid #2E2B38;border-radius:18px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.8);transform:translateY(calc((1 - var(--tA))*80svh))}
+.v-barra{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #26232F}
+.v-barra img{width:26px;height:26px;border-radius:8px}
+.v-barra i{width:22px;height:22px;border-radius:7px;background:#221F2B}
+.v-barra i.act{background:#2F2B3C}
+.v-cuerpo{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:12px;padding:12px;min-height:0}
+.v-panel{background:#1B1923;border:1px solid #26232F;border-radius:14px;padding:clamp(10px,1.4vw,18px);min-height:0;overflow:hidden}
+.v-dia{margin:0;font-weight:700;font-size:clamp(17px,1.7vw,24px);letter-spacing:-.03em}
+.v-sub{margin:2px 0 12px;color:var(--suave);font-size:13px}
+.tarea{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #26232F;font-size:clamp(12px,1.1vw,15px)}
+.chk{width:18px;height:18px;border-radius:50%;border:1.5px solid #5D596B;flex:none;display:grid;place-items:center;transition:background .3s,border-color .3s}
+.chk::after{content:"";width:8px;height:4px;border:2px solid #0A1A13;border-top:0;border-right:0;transform:rotate(-45deg) translateY(-1px);opacity:0;transition:opacity .2s}
+.tarea.on .chk,.celu .tarea .chk{background:var(--verde);border-color:var(--verde)}
+.tarea.on .chk::after,.celu .tarea .chk::after{opacity:1}
+.tarea.on .txt{color:var(--tenue);text-decoration:line-through}
+.tarea.nueva{opacity:0;max-height:0;padding:0;border-top-width:0;transition:opacity .4s,max-height .4s,padding .4s}
+.tarea.nueva.on{opacity:1;max-height:50px;padding:8px 0;border-top-width:1px}
+.tarea.nueva.on .chk{background:none;border-color:#5D596B}
+.tarea.nueva.on .chk::after{opacity:0}
+.tarea.nueva .txt{color:var(--tinta);text-decoration:none}
+.v-chat{display:flex;flex-direction:column;gap:8px}
+.v-chat h4{margin:0 0 4px;font-size:15px;letter-spacing:-.02em}
+.burbuja{max-width:88%;padding:8px 11px;border-radius:14px;font-size:clamp(12px,1.05vw,14px);line-height:1.3}
+.burbuja.entra{background:#26232F;border-bottom-left-radius:4px}
+.burbuja.sale{align-self:flex-end;background:var(--violeta);color:#fff;border-bottom-right-radius:4px}
+.v-pie{padding:0 14px 10px;color:var(--tenue)}
+.celu{position:absolute;right:-1.5%;bottom:-6%;width:clamp(110px,11vw,160px);aspect-ratio:9/18.5;background:#121118;border:2px solid #36323F;border-radius:26px;padding:28px 10px 10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.celu::before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:34%;height:9px;border-radius:9px;background:#24212C}
+.celu .v-dia{font-size:15px}
+.celu .tarea{font-size:11px;gap:6px}
+.celu .chk{width:13px;height:13px}
+.sinc{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font:600 10px var(--mono);color:var(--verde);letter-spacing:.04em}
+.sinc::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--verde)}
+.t-video{position:absolute;inset:auto 0;top:50%;margin:0;transform:translateY(-50%);border-radius:18px;overflow:hidden;border:1px solid #2E2B38;background:#06080A;box-shadow:0 40px 90px -30px rgba(0,0,0,.8)}
+.t-video video,.t-video img{display:block;width:100%;height:auto;aspect-ratio:1000/470}
+.t-video figcaption{position:absolute;left:14px;bottom:12px;font:600 12px var(--mono);letter-spacing:.04em;color:#fff;background:rgba(9,9,12,.6);padding:7px 10px;border-radius:999px;text-transform:uppercase}
+.vbtn{position:absolute;right:12px;bottom:10px;font:600 13px/1 var(--f);color:#fff;background:rgba(11,11,11,.7);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 14px;cursor:pointer}
+.oculta-al-video{transition:opacity .5s}
+.teire.ver-video .oculta-al-video{opacity:0;pointer-events:none}
+.t-stats{position:absolute;left:var(--margen);right:var(--margen);bottom:3.5svh;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.16);opacity:var(--t3);transform:translateY(calc((1 - var(--t3))*30px))}
+.stat{padding:14px 18px 0 0}
+.stat+.stat{padding-left:18px;border-left:1px solid rgba(255,255,255,.12)}
+.stat b{display:block;font-size:clamp(34px,5.4vw,84px);line-height:.92;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:6px;color:var(--suave);font-size:clamp(12px,1.1vw,15px);line-height:1.25}
+@media (max-width:820px){
+  .t-palabra{font-size:36vw}
+  .t-info{top:78px;left:var(--margen);right:var(--margen);width:auto}
+  .t-et{margin-bottom:8px;font-size:13px}
+  .t-titulo{font-size:40px}
+  .t-lead{font-size:17px;margin:8px 0 12px}
+  .t-info .chip{padding:10px 14px;font-size:13px}
+  .t-esc{left:var(--margen);right:var(--margen);width:auto;top:max(44svh,330px);height:30svh}
+  .v-cuerpo{grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+  .v-panel{padding:8px;border-radius:10px}
+  .v-dia{font-size:15px}.v-sub{font-size:11px;margin-bottom:6px}
+  .tarea{font-size:11px;padding:5px 0;gap:6px}.chk{width:14px;height:14px}
+  .burbuja{font-size:11px;padding:6px 8px}
+  .v-pie,.v-barra i{display:none}
+  .celu{display:none}
+  .t-video figcaption{font-size:10px}
+  .t-stats{bottom:2svh}
+  .stat{padding:10px 6px 0 0}.stat+.stat{padding-left:8px}
+  .stat b{font-size:26px}.stat span{font-size:11px}
+}
+
+/* ---------- 4 · lo que construí (riel horizontal) ---------- */
+#construi .pantalla{display:flex;flex-direction:column;justify-content:center;gap:clamp(22px,4svh,44px)}
+.r-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 var(--margen)}
+.r-cab h2{margin:0;font-weight:700;font-size:clamp(40px,6.6vw,108px);line-height:.88;letter-spacing:-.055em;max-width:11ch}
+.r-cab p{margin:0;color:var(--suave);max-width:30ch}
+.riel{display:flex;gap:clamp(12px,1.6vw,22px);padding:0 var(--margen);width:max-content;transform:translate3d(calc(var(--p)*var(--dist,0)*-1px),0,0);will-change:transform}
+.tarj{width:clamp(250px,26vw,370px);min-height:clamp(250px,40svh,380px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:clamp(18px,2vw,28px);border-radius:22px;background:rgba(23,21,30,.86);border:1px solid var(--borde);transition:border-color .3s,transform .4s var(--salida)}
+.tarj:hover{border-color:rgba(165,146,255,.6);transform:translateY(-6px)}
+.tarj .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(106,69,255,.16);color:var(--violeta-t)}
+.tarj .ic svg{width:22px;height:22px}
+.tarj h3{margin:0 0 8px;font-weight:700;font-size:clamp(22px,2.1vw,30px);letter-spacing:-.035em;line-height:1}
+.tarj p{margin:0;color:var(--suave);font-size:15px;line-height:1.45}
+.tarj.ficha{background:var(--violeta);border-color:var(--violeta)}
+.tarj.ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px}
+.tarj.ficha dt{color:rgba(255,255,255,.72)}
+.tarj.ficha dd{margin:0;font-weight:600}
+.r-barra{margin:0 var(--margen);height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+.r-barra i{display:block;height:100%;width:calc(var(--p)*100%);background:var(--violeta-t)}
+
+/* ---------- 5 · más proyectos (se apilan) ---------- */
+#proyectos{--e1:clamp(0,calc((var(--p) - .12)/.3),1);--e2:clamp(0,calc((var(--p) - .52)/.3),1)}
+#proyectos .pantalla{padding:clamp(80px,13svh,120px) var(--margen) 0}
+.p-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:clamp(16px,3svh,30px)}
+.p-cab h2{margin:0;font-weight:700;font-size:clamp(40px,6.6vw,108px);line-height:.88;letter-spacing:-.055em}
+.p-cab p{margin:0;color:var(--suave);max-width:32ch}
+.pila{position:relative;height:clamp(330px,54svh,500px)}
+.proy{position:absolute;inset:0 0 32px 0;display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(18px,3vw,48px);padding:clamp(20px,3vw,44px);border-radius:28px;transform-origin:center top;border:1px solid rgba(255,255,255,.08)}
+.proy:nth-child(1){background:#1C1830;transform:scale(calc(1 - var(--e1)*.04 - var(--e2)*.04));filter:brightness(calc(1 - var(--e1)*.25 - var(--e2)*.2))}
+.proy:nth-child(2){background:#0F2621;transform:translateY(calc((1 - var(--e1))*105svh + 16px)) scale(calc(1 - var(--e2)*.04));filter:brightness(calc(1 - var(--e2)*.25))}
+.proy:nth-child(3){background:var(--papel);color:var(--tinta-p);transform:translateY(calc((1 - var(--e2))*105svh + 32px))}
+.proy .mono{color:var(--violeta-t)}
+.proy:nth-child(2) .mono{color:var(--verde)}
+.proy:nth-child(3) .mono{color:var(--violeta)}
+.proy h3{margin:12px 0 0;font-weight:700;font-size:clamp(30px,4.4vw,68px);line-height:.92;letter-spacing:-.05em}
+.proy .desc{margin:14px 0 0;font-size:clamp(16px,1.5vw,20px);line-height:1.35;color:#D6D2E0;max-width:44ch}
+.proy:nth-child(3) .desc{color:#3A3843}
+.proy .lado{display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.proy dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px;align-content:start}
+.proy dt{opacity:.65}.proy dd{margin:0;font-weight:600}
+.proy .chips .chip.linea{box-shadow:inset 0 0 0 1.5px currentColor;color:inherit}
+.proy:nth-child(3) .chip.linea:hover{background:var(--tinta-p);color:var(--papel)}
+.p-mas{margin-top:18px;color:var(--suave)}
+.p-mas a{color:var(--tinta)}
+@media (max-width:820px){
+  .proy{grid-template-columns:1fr;gap:14px;border-radius:22px;align-content:start}
+  .proy .desc{font-size:15px}
+  .proy dl{font-size:13px;gap:6px 12px}
+  .pila{height:min(70svh,560px)}
+}
+
+/* ---------- 6 · stack (papel liso, la palabra se parte) ---------- */
+#stack .pantalla{background:var(--papel);color:var(--tinta-p)}
+.s-et{position:absolute;left:var(--margen);top:86px;margin:0;color:var(--suave-p)}
+.capa{--q:clamp(0,calc((var(--p)*3 - var(--k))*1.7),1);--abre:min(28vw,310px);position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.capa.on{opacity:1;visibility:visible}
+.mitad{position:absolute;top:50%;margin:0;font-weight:700;font-size:clamp(64px,15vw,250px);line-height:.8;letter-spacing:-.065em;white-space:nowrap}
+.mitad.izq{right:50%;transform:translate(calc(var(--q)*var(--abre)*-1),-50%)}
+.mitad.der{left:50%;transform:translate(calc(var(--q)*var(--abre)),-50%)}
+.hueco{position:absolute;left:50%;top:50%;width:calc(var(--abre)*2 - 28px);transform:translate(-50%,-50%) scale(calc(.85 + var(--q)*.15));opacity:clamp(0,calc(var(--q)*1.6 - .5),1);text-align:center}
+.hueco p{margin:0 auto 14px;max-width:30ch;font-size:clamp(14px,1.3vw,17px);color:var(--suave-p);line-height:1.35}
+.hueco ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.hueco li{background:#fff;border:1px solid #D2CFC6;border-radius:999px;padding:7px 12px;font:500 12px var(--mono)}
+.s-pasos{position:absolute;left:var(--margen);right:var(--margen);bottom:28px;display:flex;gap:6px}
+.s-pasos i{flex:1;height:3px;border-radius:3px;background:#D2CFC6;overflow:hidden}
+.s-pasos i::after{content:"";display:block;height:100%;width:calc(clamp(0,(var(--p)*3 - var(--k)),1)*100%);background:var(--violeta)}
+@media (max-width:820px){
+  /* en angosto la palabra se abre hacia arriba y abajo */
+  .capa{--abreY:min(24svh,190px)}
+  .mitad{font-size:clamp(64px,24vw,140px)}
+  .mitad.izq{right:auto;left:50%;transform:translate(-50%,calc(-50% - var(--q)*var(--abreY)))}
+  .mitad.der{left:50%;transform:translate(-50%,calc(-50% + var(--q)*var(--abreY)))}
+  .hueco{width:calc(100% - 2*var(--margen))}
+}
+
+/* ---------- 7 · recorrido ---------- */
+#recorrido .pantalla{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,5vw,80px);padding:90px var(--margen) 40px}
+.rec-izq h2{margin:0;font-weight:700;font-size:clamp(40px,6.6vw,108px);line-height:.88;letter-spacing:-.055em}
+.rec-izq p{margin:18px 0 0;font-size:clamp(20px,2.3vw,34px);line-height:1.1;letter-spacing:-.03em;font-weight:600;max-width:18ch;text-wrap:balance}
+.tl{position:relative;list-style:none;margin:0;padding:0 0 0 42px;display:grid;gap:clamp(22px,5svh,46px)}
+.tl::before,.tl::after{content:"";position:absolute;left:9px;top:8px;width:2px;border-radius:2px}
+.tl::before{bottom:8px;background:rgba(255,255,255,.14)}
+.tl::after{height:calc(clamp(0,var(--p)*1.15,1)*(100% - 16px));background:var(--violeta-t)}
+.hito{position:relative;opacity:.32;transition:opacity .45s}
+.hito.on{opacity:1}
+.hito::before{content:"";position:absolute;left:-40px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--noche);border:2px solid #4A4656;transition:background .3s,border-color .3s,box-shadow .3s}
+.hito.on::before{background:var(--violeta);border-color:var(--violeta-t);box-shadow:0 0 0 6px rgba(106,69,255,.2)}
+.hito h3{margin:0;font-weight:700;font-size:clamp(22px,2.4vw,34px);letter-spacing:-.035em;line-height:1.05}
+.hito p{margin:6px 0 0;color:var(--suave);font-size:clamp(14px,1.25vw,17px);max-width:40ch}
+.sobre-sec{position:relative;background:linear-gradient(180deg,rgba(9,9,12,0),var(--noche) 40%)}
+.sobre{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:clamp(20px,4svh,50px) var(--margen) clamp(70px,12svh,140px)}
+.sobre .cuerpo{grid-column:1/7;margin:0;font-size:clamp(17px,1.6vw,21px);line-height:1.5;color:#D6D2E0;max-width:50ch}
+.ahora{grid-column:8/13;margin:0;display:grid;grid-template-columns:auto 1fr;border-top:1px solid rgba(255,255,255,.2)}
+.ahora dt,.ahora dd{margin:0;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.ahora dt{color:var(--suave);padding-right:22px}
+@media (max-width:820px){
+  #recorrido .pantalla{grid-template-columns:1fr;align-content:center;gap:26px;padding-top:80px}
+  .sobre .cuerpo,.ahora{grid-column:1/-1}
+}
+
+/* ---------- 8 · contacto ---------- */
+.puente .pantalla{background:color-mix(in oklab,var(--violeta) calc(clamp(0,var(--p)*1.4,1)*100%),var(--noche));display:flex;align-items:center;padding:0 var(--margen)}
+.gigante{margin:0;font-weight:700;font-size:clamp(70px,17vw,290px);line-height:.82;letter-spacing:-.065em;transform:scale(calc(.7 + clamp(0,var(--p)*1.4,1)*.3));transform-origin:left center;opacity:calc(.25 + clamp(0,var(--p)*1.4,1)*.75)}
+.contacto{background:var(--violeta);color:#fff}
+.c-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(20px,3vw,40px);padding:clamp(40px,7svh,90px) var(--margen)}
+.c-intro{grid-column:1/-1;margin:0;font-size:clamp(22px,2.8vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.08;max-width:24ch}
+.info{grid-column:1/6;display:flex;flex-direction:column;gap:18px;font-size:clamp(16px,1.6vw,19px);min-width:0}
 .info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px}
-.info dt{opacity:.8}.info dd{margin:0;word-break:break-word;min-width:0}
+.info dt{opacity:.75}.info dd{margin:0;word-break:break-word;min-width:0}
 .info dd a{text-underline-offset:3px}
-.copy{font:600 14px/1 var(--f);color:var(--vio);background:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;align-self:flex-start;transition:background .2s,color .2s}
-.copy:hover{background:var(--ink);color:#fff}
+.copiar{font:600 14px/1 var(--f);color:var(--violeta);background:#fff;border:0;border-radius:999px;padding:11px 16px;cursor:pointer;align-self:flex-start;transition:background .2s,color .2s}
+.copiar:hover{background:var(--noche);color:#fff}
 .form{grid-column:7/13;display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
 .form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;min-width:0}
 .form .full{grid-column:1/-1}
-.form input,.form textarea{font:inherit;font-size:16px;color:#fff;background:transparent;border:0;border-bottom:1.5px solid rgba(255,255,255,.75);padding:8px 0;border-radius:0;outline-offset:4px;width:100%}
+.form input,.form textarea{font:inherit;font-size:16px;color:#fff;background:transparent;border:0;border-bottom:1.5px solid rgba(255,255,255,.7);padding:8px 0;border-radius:0;outline-offset:4px;width:100%}
 .form textarea{min-height:110px;resize:vertical}
 .form input[aria-invalid="true"],.form textarea[aria-invalid="true"]{border-bottom-color:#FFD27A;border-bottom-width:3px}
 .form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}
-.send{font:700 16px/1 var(--f);background:var(--ink);color:#fff;border:0;border-radius:999px;padding:16px 28px;cursor:pointer;transition:background .2s,color .2s}
-.wa{font:700 16px/1 var(--f);background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff;border:0;border-radius:999px;padding:16px 28px;cursor:pointer;transition:background .2s,color .2s}
-.wa:hover{background:#fff;color:var(--vio)}
-.send:hover:not(:disabled){background:#fff;color:var(--vio)}
-.send:disabled{opacity:.6;cursor:progress}
-.status{grid-column:1/-1;margin:0;font-size:16px;font-weight:500;min-height:1.5em}
+.acciones{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}
+.enviar{font:700 16px/1 var(--f);background:var(--noche);color:#fff;border:0;border-radius:999px;padding:16px 28px;cursor:pointer;transition:background .2s,color .2s}
+.enviar:hover:not(:disabled){background:#fff;color:var(--violeta)}
+.enviar:disabled{opacity:.6;cursor:progress}
+.wa-btn{font:700 16px/1 var(--f);background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff;border:0;border-radius:999px;padding:16px 28px;cursor:pointer;transition:background .2s,color .2s}
+.wa-btn:hover{background:#fff;color:var(--violeta)}
+.estado{grid-column:1/-1;margin:0;font-size:16px;font-weight:500;min-height:1.5em}
 @media (max-width:860px){.info,.form{grid-column:1/-1}.form{grid-template-columns:1fr}}
-.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:18px;font-size:14px;font-weight:500;background:var(--ink);color:var(--paper)}
-.foot span:last-child{font-variant-numeric:tabular-nums}
+.c-nombre{margin:0;padding:0 var(--margen);font-weight:700;font-size:16.4vw;line-height:.8;letter-spacing:-.065em;white-space:nowrap;height:.56em;overflow:hidden;color:rgba(255,255,255,.2);user-select:none}
+.pie{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px var(--margen);font-size:14px;font-weight:500;background:var(--noche);color:var(--suave)}
+.pie span:last-child{font-variant-numeric:tabular-nums}
+
+/* ---------- vista simple: lo mismo, quieto y en orden ---------- */
+.quieto .esc{height:auto;--p:1!important}
+.quieto #inicio{--p:0!important}
+.quieto .pantalla{position:relative;height:auto;overflow:visible}
+.quieto #inicio .pantalla{min-height:100svh}
+.quieto .puerta,.quieto .desliza,.quieto .t-palabra,.quieto .ventana,.quieto .celu,.quieto .r-barra,.quieto .s-pasos,.quieto .aurora{display:none}
+.quieto .nombre .l{animation:none;transform:none}
+.quieto .aparece{opacity:1;transform:none;transition:none}
+.quieto #que-hago .pantalla{padding:22svh var(--margen)}
+.quieto .teire .pantalla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px 40px;align-items:center;padding:110px var(--margen) 60px}
+.quieto .t-info,.quieto .t-esc,.quieto .t-stats{position:static;width:auto;height:auto;opacity:1;transform:none}
+.quieto .t-video{position:relative;top:auto;transform:none}
+.quieto .teire.ver-video .oculta-al-video,.quieto .oculta-al-video{opacity:1}
+.quieto .t-stats{grid-column:1/-1}
+.quieto #construi .pantalla{padding:110px 0 70px}
+.quieto .riel{transform:none;width:auto;flex-wrap:wrap}
+.quieto .tarj{width:auto;flex:1 1 280px;min-height:0}
+.quieto #proyectos .pantalla{padding:110px var(--margen) 70px}
+.quieto .pila{height:auto;display:grid;gap:18px}
+.quieto .proy{position:relative;inset:auto;transform:none!important;filter:none!important}
+.quieto #stack .pantalla{padding:110px var(--margen) 70px;display:grid;gap:44px}
+.quieto .s-et{position:static}
+.quieto .capa{position:relative;inset:auto;opacity:1;visibility:visible;display:flex;flex-wrap:wrap;align-items:baseline;gap:0}
+.quieto .mitad{position:static;transform:none;font-size:clamp(44px,8vw,120px);display:inline}
+.quieto .capa h3{margin:0}
+.quieto .hueco{position:static;transform:none;opacity:1;width:auto;flex-basis:100%;margin-top:14px;text-align:left}
+.quieto .hueco p{margin-left:0}
+.quieto .hueco ul{justify-content:flex-start}
+.quieto #recorrido .pantalla{padding-top:110px}
+.quieto .puente .pantalla{background:var(--violeta);padding:110px var(--margen) 0}
+.quieto .gigante{transform:none;opacity:1}
+@media (max-width:820px){.quieto .teire .pantalla{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <!--/head-->
 
-<a class="skip" href="#proyectos" data-t="skip">Saltar al contenido</a>
-<div class="pre" id="pre" hidden aria-hidden="true"><span data-t="loading">Cargando portfolio</span><b id="preNum">0</b></div>
+<a class="saltar" href="#contenido" data-t="skip">Saltar al contenido</a>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<div class="grano" aria-hidden="true"></div>
 
-<div class="page">
-  <nav class="nav pad" aria-label="Principal">
-    <span class="name">Matías D'Agostino</span>
-    <span class="links">
-      <a href="#sobre-mi" data-t="nav_about">Sobre mí</a>
-      <a href="#proyectos" data-t="nav_proj">Proyectos</a>
-      <a href="#stack" data-t="nav_stack">Stack</a>
-      <a href="#contacto" data-t="nav_contact">Contacto</a>
-      <a class="chip nav-cta" href="#contacto" data-t="cta_contact">Contactarme</a>
-      <button type="button" class="lang" id="lang" aria-label="Switch to English">EN</button>
-    </span>
-  </nav>
+<header class="barra">
+  <a class="marca" href="#inicio">Matías D'Agostino</a>
+  <div class="isla-caja">
+    <button type="button" class="pill isla" id="isla" aria-expanded="false" aria-controls="menu">
+      <img src="media/teire-icono.svg" alt="" width="28" height="28">
+      <span class="isla-txt"><span id="islaSec">Inicio</span><span class="isla-det" id="islaDet"></span></span>
+      <span class="isla-ic" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <nav class="menu" id="menu" hidden aria-label="Secciones">
+      <a href="#inicio" data-menu="inicio"><b data-t="m_inicio">Inicio</b><span>01</span></a>
+      <a href="#que-hago" data-menu="que-hago"><b data-t="m_que">Qué hago</b><span>02</span></a>
+      <a href="#teire" data-menu="teire"><b>Teire</b><span>03</span></a>
+      <a href="#construi" data-menu="construi"><b data-t="m_construi">Cómo está hecha</b><span>04</span></a>
+      <a href="#proyectos" data-menu="proyectos"><b data-t="m_proy">Más proyectos</b><span>05</span></a>
+      <a href="#stack" data-menu="stack"><b>Stack</b><span>06</span></a>
+      <a href="#recorrido" data-menu="recorrido"><b data-t="m_rec">Recorrido y sobre mí</b><span>07</span></a>
+      <a href="#contacto" data-menu="contacto"><b data-t="m_contacto">Contacto</b><span>08</span></a>
+    </nav>
+  </div>
+  <div class="barra-der">
+    <button type="button" class="pill" id="vistaBtn" aria-pressed="false" title="Vista simple, sin animaciones">Aa</button>
+    <button type="button" class="pill" id="lang" aria-label="Switch to English">EN</button>
+    <a class="pill v" id="ctaBarra" href="#contacto" data-t="cta_contact">Contactarme</a>
+  </div>
+</header>
 
-  <header class="hero pad" id="hero">
-    <canvas id="dots" aria-hidden="true"></canvas>
-    <div class="hero-top"><span>Paraná, Entre Ríos</span><span class="hero-links"><a href="https://github.com/codewtato" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/matias-d-agostino-291380357/" target="_blank" rel="noopener">LinkedIn</a><span class="avail" data-t="avail">Disponible para trabajar</span></span></div>
-    <div class="hero-main">
-      <h1>Matías<br>D'Agostino</h1>
-      <p class="role" data-t="role">Desarrollador Full-Stack</p>
-    </div>
-    <div class="hero-foot">
-      <p data-t="hero_p">Programo el sistema completo y lo publico para que lo use gente.</p>
-      <div class="chips"><a class="chip" href="#proyectos" data-t="cta_proj">Ver proyectos</a><a class="chip line" href="#contacto" data-t="cta_contact">Contactarme</a></div>
-    </div>
-  </header>
+<div class="pagina">
+<main id="contenido">
 
-  <main>
-    <section class="sec" id="sobre-mi">
-      <div class="pad">
-        <div class="sec-head"><h2 data-t="about_h">Sobre mí</h2><p data-t="about_p">Paraná, Entre Ríos, Argentina.</p></div>
-        <div class="about">
-          <p class="lead" data-t="about_lead">Programo el sistema completo y lo publico para que lo use gente.</p>
-          <p class="body" data-t="about_body">Soy Técnico Universitario en Programación por la UTN. Aprendí construyendo: la facultad me dio la base y Teire me obligó a resolver todo lo demás, del servidor al instalador. Estoy abierto a sumarme a un equipo y a tomar proyectos freelance.</p>
-          <dl class="now">
-            <dt data-t="nk1">Estudié</dt><dd data-t="nv1">Técnico Universitario en Programación, UTN</dd>
-            <dt data-t="nk2">Construyendo</dt><dd>Teire</dd>
-            <dt data-t="nk3">Uso a diario</dt><dd>Java, Spring Boot, Python, FastAPI, TypeScript, React</dd>
-            <dt data-t="nk4">Aprendiendo</dt><dd data-t="nv4">Tauri, Supabase y análisis de datos con R</dd>
-            <dt data-t="nk5">Disponible para</dt><dd data-t="nv5">Empleo, freelance, colaboraciones y consultoría</dd>
-          </dl>
+  <!-- 1 · portada -->
+  <section class="esc" id="inicio" data-esc data-isla="inicio" style="--alto:240">
+    <div class="pantalla">
+      <div class="ini-top">
+        <span>Paraná, Entre Ríos</span>
+        <span class="links">
+          <a href="https://github.com/codewtato" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/matias-d-agostino-291380357/" target="_blank" rel="noopener">LinkedIn</a>
+          <button type="button" class="vista-link" id="vistaLink" data-t="vista_simple">Vista simple</button>
+          <span class="disp" data-t="avail">Disponible para trabajar</span>
+        </span>
+      </div>
+      <div class="ini-abajo">
+        <h1 class="nombre" aria-label="Matías D'Agostino"><span class="ln" aria-hidden="true">Matías</span><span class="ln" aria-hidden="true">D'Agostino</span></h1>
+        <div class="ini-fila">
+          <p class="rol"><span data-t="role">Desarrollador Full-Stack</span><small data-t="hero_p">Programo el sistema completo y lo publico para que lo use gente.</small></p>
+          <div class="chips"><a class="chip" href="#teire" data-t="cta_teire">Ver Teire</a><a class="chip linea" href="#contacto" data-t="cta_contact">Contactarme</a></div>
         </div>
       </div>
-    </section>
+      <span class="desliza mono" aria-hidden="true" data-t="scroll">Deslizá</span>
+      <div class="puerta" aria-hidden="true"></div>
+    </div>
+  </section>
 
-    <section class="sec" id="proyectos" style="border-bottom:0">
-      <div class="pad">
-        <div class="sec-head"><h2 data-t="proj_h">Proyectos</h2><p data-t="proj_p">Mi proyecto principal, publicado y en uso. El código está en GitHub.</p></div>
+  <!-- 2 · qué hago -->
+  <section class="esc" id="que-hago" data-esc data-isla="que-hago" style="--alto:230">
+    <div class="pantalla">
+      <h2 class="solo-lector" data-t="m_que">Qué hago</h2>
+      <p class="frase" id="frase"></p>
+      <p class="frase-pie mono" data-t="frase_pie">Técnico en Programación · UTN · creador de Teire</p>
+    </div>
+  </section>
+
+  <!-- 3 · teire -->
+  <section class="esc teire" id="teire" data-esc data-isla="teire" style="--alto:620" aria-labelledby="teire-h">
+    <div class="pantalla">
+      <p class="t-palabra" aria-hidden="true">Teire</p>
+      <div class="t-info">
+        <p class="t-et"><img src="media/teire-icono.svg" alt="" width="28" height="28"><span data-t="tei_label">Proyecto destacado</span><a href="https://useteire.app" target="_blank" rel="noopener">useteire.app ↗</a></p>
+        <h2 class="t-titulo" id="teire-h">Teire</h2>
+        <p class="t-lead" data-t="tei_lead">Una app gratuita para organizar tu día y compartirlo con tu gente.</p>
+        <div class="chips"><a class="chip" href="https://useteire.app" target="_blank" rel="noopener" data-t="tei_visit">Visitar Teire</a><a class="chip linea" href="https://github.com/codewtato/teire-descargas" target="_blank" rel="noopener" data-t="tei_dl">Descargas en GitHub</a></div>
       </div>
-    </section>
+      <div class="t-esc">
+        <div class="ventana oculta-al-video" aria-hidden="true">
+          <div class="v-barra"><img src="media/teire-icono.svg" alt="" width="26" height="26"><i class="act"></i><i></i><i></i><i></i><i></i></div>
+          <div class="v-cuerpo">
+            <div class="v-panel">
+              <p class="v-dia" data-t="app_hoy">Hoy</p>
+              <p class="v-sub"><span data-t="app_cosas">3 cosas</span> · <span class="swap"><span data-desde="0" data-hasta=".3">0</span><span data-desde=".3" data-hasta=".38">1</span><span data-desde=".38">2</span></span> <span data-t="app_hechas">hechas</span></p>
+              <div class="tarea" data-desde=".3"><span class="chk"></span><span class="txt" data-t="app_t1">Mandar el informe</span></div>
+              <div class="tarea" data-desde=".38"><span class="chk"></span><span class="txt" data-t="app_t2">Llamar a Mateo</span></div>
+              <div class="tarea"><span class="chk"></span><span class="txt" data-t="app_t3">Fotos del viaje</span></div>
+              <div class="tarea nueva" data-desde=".54"><span class="chk"></span><span class="txt" data-t="app_t4">Comprar pan</span></div>
+            </div>
+            <div class="v-panel v-chat">
+              <h4 data-t="app_chat">Familia</h4>
+              <div class="burbuja entra aparece" data-desde=".43" data-t="app_m1">¿Quién compra el pan?</div>
+              <div class="burbuja sale aparece" data-desde=".49" data-t="app_m2">Yo, ya lo anoté ✓</div>
+            </div>
+          </div>
+          <p class="v-pie mono" data-t="app_ejemplo">Datos de ejemplo</p>
+        </div>
+        <div class="celu aparece oculta-al-video" data-desde=".58" aria-hidden="true">
+          <p class="v-dia" data-t="app_hoy">Hoy</p>
+          <div class="tarea"><span class="chk"></span><span class="txt" data-t="app_t4">Comprar pan</span></div>
+          <span class="sinc" data-t="app_sinc">Sincronizado</span>
+        </div>
+        <figure class="t-video aparece" data-desde=".74">
+          <video id="islaVid" muted loop playsinline preload="none" poster="media/isla-cerrada-escena.webp" data-t-aria="vid_alt" aria-label="La isla de Teire en el escritorio de Windows, abriéndose y cambiando de pestaña">
+            <source data-src="media/isla-en-accion.webm" type="video/webm">
+            <source data-src="media/isla-en-accion.mp4" type="video/mp4">
+          </video>
+          <img id="islaFoto" src="media/isla-musica.webp" alt="" hidden width="1000" height="470">
+          <figcaption data-t="vid_cap">La isla de Teire, de verdad</figcaption>
+          <button type="button" class="vbtn" id="vbtn" data-t="vid_pause">Pausar video</button>
+        </figure>
+      </div>
+      <div class="t-stats" role="list">
+        <div class="stat" role="listitem"><b data-contar="700" data-suf="+" data-de=".6" data-a=".72">700+</b><span data-t="s1">descargas en GitHub</span></div>
+        <div class="stat" role="listitem"><b data-contar="79" data-de=".62" data-a=".74">79</b><span data-t="s2">versiones en 4 semanas</span></div>
+        <div class="stat" role="listitem"><b data-contar="4" data-de=".64" data-a=".72">4</b><span data-t="s3">sistemas operativos</span></div>
+        <div class="stat" role="listitem"><b>0</b><span data-t="s4">publicidad o analíticas</span></div>
+      </div>
+    </div>
+  </section>
 
-    <section class="tei" aria-labelledby="teire-h">
-      <div class="pad">
-        <div class="tei-top"><span><img src="media/teire-icono.svg" alt="" width="26" height="26"><span data-t="tei_label">Proyecto destacado</span></span><a href="https://useteire.app" target="_blank" rel="noopener">useteire.app</a></div>
-        <h3 class="tei-word" id="teire-h">Teire</h3>
-        <div class="tei-grid">
-          <p class="tei-lead" data-t="tei_lead">Una app gratuita para organizar tu día y compartirlo con tu gente.</p>
-          <div class="chips"><a class="chip" href="https://useteire.app" target="_blank" rel="noopener" data-t="tei_visit">Visitar Teire</a><a class="chip line" href="https://github.com/codewtato/teire-descargas" target="_blank" rel="noopener" data-t="tei_dl">Descargas en GitHub</a></div>
-          <dl class="tei-facts">
+  <!-- 4 · lo que construí -->
+  <section class="esc" id="construi" data-esc data-isla="construi" style="--alto:330">
+    <div class="pantalla">
+      <div class="r-cab"><h2 data-t="feat_h">Lo que construí en Teire</h2><p data-t="feat_p">Diseño, desarrollo y publicación. Yo solo, de punta a punta.</p></div>
+      <div class="riel" id="riel">
+        <article class="tarj ficha">
+          <span class="mono" data-t="ficha">Ficha</span>
+          <dl>
             <dt data-t="fk1">Plataformas</dt><dd data-t="fv1">Windows, Linux, Android e iPhone</dd>
             <dt data-t="fk2">Tecnología</dt><dd>Tauri</dd>
             <dt data-t="fk3">Precio</dt><dd data-t="fv3">Gratis, sin publicidad</dd>
             <dt data-t="fk4">Mi rol</dt><dd data-t="fv4">Diseño, desarrollo y publicación, yo solo</dd>
           </dl>
-        </div>
-
-        <figure class="vid">
-          <video id="isla" autoplay muted loop playsinline preload="metadata" poster="media/isla-cerrada-escena.webp" data-t-aria="vid_alt" aria-label="La isla de Teire en el escritorio de Windows, abriéndose y cambiando de pestaña">
-            <source src="media/isla-en-accion.webm" type="video/webm">
-            <source src="media/isla-en-accion.mp4" type="video/mp4">
-          </video>
-          <img id="islaStill" src="media/isla-musica.webp" alt="" hidden width="1000" height="470">
-          <button type="button" class="vbtn" id="vbtn" data-t="vid_pause">Pausar video</button>
-        </figure>
-
-        <div class="stats" role="list">
-          <div class="stat" role="listitem"><b>700+</b><span data-t="s1">descargas de instaladores en GitHub</span></div>
-          <div class="stat" role="listitem"><b>79</b><span data-t="s2">versiones publicadas en 4 semanas</span></div>
-          <div class="stat" role="listitem"><b>4</b><span data-t="s3">sistemas: Windows, Linux, Android e iPhone</span></div>
-          <div class="stat" role="listitem"><b>0</b><span data-t="s4">publicidad, analíticas o venta de datos</span></div>
-        </div>
-
-        <h3 class="feat-h" data-t="feat_h">Lo que construí en Teire</h3>
-        <div class="feat">
-          <div><h3 data-t="ft1h">App multiplataforma</h3><p data-t="ft1p">Una sola app para Windows, Linux, Android e iPhone, con una isla de escritorio en Windows.</p></div>
-          <div><h3 data-t="ft2h">Tiempo real</h3><p data-t="ft2p">Listas, chat y un espacio colaborativo donde ves los cambios de los demás al instante.</p></div>
-          <div><h3 data-t="ft3h">Funciona sin internet</h3><p data-t="ft3p">Anda sin conexión y sincroniza los datos al volver.</p></div>
-          <div><h3 data-t="ft4h">Privacidad</h3><p data-t="ft4p">Notas con PIN cifradas en el equipo, sin publicidad ni analíticas.</p></div>
-          <div><h3 data-t="ft5h">Asistente con IA</h3><p data-t="ft5p">Teire IA crea, recuerda y manda cosas por voz o por texto. Por ahora solo en español.</p></div>
-          <div><h3 data-t="ft6h">Entrega continua</h3><p data-t="ft6p">Publico versiones seguido y la app se actualiza sola en cada equipo.</p></div>
-        </div>
+        </article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="12" rx="1.5"/><path d="M6 18h7"/></svg></span><div><h3 data-t="ft1h">App multiplataforma</h3><p data-t="ft1p">Una sola app para Windows, Linux, Android e iPhone, con una isla de escritorio en Windows.</p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><h3 data-t="ft2h">Tiempo real</h3><p data-t="ft2p">Listas, chat y un espacio colaborativo donde ves los cambios de los demás al instante.</p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/></svg></span><div><h3 data-t="ft3h">Funciona sin internet</h3><p data-t="ft3p">Anda sin conexión y sincroniza los datos al volver.</p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><h3 data-t="ft4h">Privacidad</h3><p data-t="ft4p">Notas con PIN cifradas en el equipo, sin publicidad ni analíticas.</p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></span><div><h3 data-t="ft5h">Asistente con IA</h3><p data-t="ft5p">Teire IA crea, recuerda y manda cosas por voz o por texto. Por ahora solo en español.</p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><div><h3 data-t="ft6h">Entrega continua</h3><p data-t="ft6p">Publico versiones seguido y la app se actualiza sola en cada equipo.</p></div></article>
       </div>
-    </section>
+      <div class="r-barra" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
 
-    <section class="sec gh">
-      <div class="pad gh-row">
-        <span data-t="gh_text">Más código y proyectos en mi GitHub.</span>
-        <a class="chip line" href="https://github.com/codewtato?tab=repositories" target="_blank" rel="noopener" data-t="gh_btn">Ver GitHub</a>
-      </div>
-    </section>
-
-    <section class="sec" id="stack">
-      <div class="pad">
-        <div class="sec-head"><h2 data-t="stack_h">Stack</h2><p data-t="stack_p">Con qué trabajo cada parte de un sistema.</p></div>
-      </div>
-      <div class="cells">
-        <div class="cell"><h3 data-t="c1h">Backend y datos</h3><div><p data-t="c1p">APIs y modelado de bases de datos relacionales y no relacionales.</p><ul><li>Java</li><li>Spring</li><li>Python</li><li>FastAPI</li><li>Node.js</li><li>R</li><li>MySQL</li><li>MongoDB</li></ul></div></div>
-        <div class="cell"><h3 data-t="c2h">Frontend</h3><div><p data-t="c2p">Interfaces modernas y responsivas, con arquitectura modular.</p><ul><li>TypeScript</li><li>JavaScript</li><li>React</li><li>Tailwind</li><li>Vite</li><li>HTML</li><li>CSS</li></ul></div></div>
-        <div class="cell"><h3 data-t="c3h">Herramientas</h3><div><p data-t="c3p">Entornos Linux, control de versiones y entregas por sprints.</p><ul><li>Linux</li><li>Git</li><li>Bash</li><li>Jira</li><li>Trello</li><li>Scrum</li></ul></div></div>
-      </div>
-    </section>
-
-    <section class="contact" id="contacto">
-      <div class="pad">
-        <div class="contact-grid">
-          <h2 data-t="contact_h">Escribime.</h2>
-          <div class="info">
-            <dl>
-              <dt>Email</dt><dd id="mail">codewtato@gmail.com</dd>
-              <dt>WhatsApp</dt><dd><a href="https://wa.me/5493435015897" target="_blank" rel="noopener">+54 9 343 501 5897</a></dd>
-              <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/matias-d-agostino-291380357/" target="_blank" rel="noopener">matias-d-agostino</a></dd>
-              <dt>GitHub</dt><dd><a href="https://github.com/codewtato" target="_blank" rel="noopener">github.com/codewtato</a></dd>
-              <dt data-t="k_loc">Ubicación</dt><dd data-t="v_loc">Paraná, Entre Ríos</dd>
-            </dl>
-            <button type="button" class="copy" id="copy" data-t="copy">Copiar email</button>
+  <!-- 5 · más proyectos -->
+  <section class="esc" id="proyectos" data-esc data-isla="proyectos" style="--alto:300">
+    <div class="pantalla">
+      <div class="p-cab"><h2 data-t="proj_h">Más proyectos</h2><p data-t="proj_p">Trabajos de la tecnicatura, con su código en GitHub.</p></div>
+      <div class="pila">
+        <article class="proy">
+          <div>
+            <span class="mono" data-t="p1_et">Trabajo final integrador · UTN</span>
+            <h3>Viringo's Bar</h3>
+            <p class="desc" data-t="p1_desc">Sistema web para automatizar las reservas de un bar y gestionar las señas.</p>
           </div>
-          <form class="form" id="form" novalidate>
-            <label for="f-nombre"><span data-t="l_name">Nombre</span><input id="f-nombre" name="nombre" autocomplete="name" required></label>
-            <label for="f-email"><span>Email</span><input id="f-email" name="email" type="email" autocomplete="email" required></label>
-            <label for="f-num"><span data-t="l_phone">Número (opcional)</span><input id="f-num" name="numero" type="tel" autocomplete="tel"></label>
-            <label for="f-asunto"><span data-t="l_subject">Asunto</span><input id="f-asunto" name="asunto" required></label>
-            <label class="full" for="f-msg"><span data-t="l_msg">Mensaje</span><textarea id="f-msg" name="mensaje" required></textarea></label>
-            <div class="hp" aria-hidden="true"><label for="f-web">No completar<input id="f-web" name="_honey" tabindex="-1" autocomplete="off"></label></div>
-            <div class="actions"><button class="send" id="send" type="submit" data-t="send">Enviar mensaje</button><button class="wa" id="wa" type="button" data-t="send_wa">Enviar por WhatsApp</button></div>
-            <p class="status" id="status" role="status" aria-live="polite"></p>
-          </form>
-        </div>
+          <div class="lado">
+            <dl><dt data-t="pk_stack">Stack</dt><dd>Java, Spring Boot, MySQL, TypeScript, Vite</dd><dt data-t="pk_equipo">Equipo</dt><dd data-t="p1_eq">2 personas, con tutor</dd></dl>
+            <div class="chips"><a class="chip linea" href="https://github.com/codewtato/viringos-bar-web" target="_blank" rel="noopener" data-t="p_repo">Ver código ↗</a></div>
+          </div>
+        </article>
+        <article class="proy">
+          <div>
+            <span class="mono" data-t="p2_et">Programación 4 · UTN</span>
+            <h3>Food Store</h3>
+            <p class="desc" data-t="p2_desc">Sistema de pedidos de comida: API REST en FastAPI con SQLModel y una web en React con TypeScript.</p>
+          </div>
+          <div class="lado">
+            <dl><dt data-t="pk_stack">Stack</dt><dd>Python, FastAPI, SQLModel, React, TypeScript, Tailwind</dd><dt data-t="pk_equipo">Equipo</dt><dd data-t="p2_eq">Individual</dd></dl>
+            <div class="chips"><a class="chip linea" href="https://github.com/codewtato/tpi-programacion" target="_blank" rel="noopener" data-t="p_repo">Ver código ↗</a><a class="chip linea" href="https://youtu.be/_TogzDXgydc" target="_blank" rel="noopener" data-t="p_video">Ver demo ↗</a></div>
+          </div>
+        </article>
+        <article class="proy">
+          <div>
+            <span class="mono" data-t="p3_et">Metodología de Sistemas II · UTN</span>
+            <h3 data-t="p3_h">Gestión de solicitudes</h3>
+            <p class="desc" data-t="p3_desc">Un prototipo que andaba pero estaba mal armado, mejorado con refactoring seguro y pruebas, sin cambiar lo que hace.</p>
+          </div>
+          <div class="lado">
+            <dl><dt data-t="pk_stack">Stack</dt><dd>Python, pytest, JSON</dd><dt data-t="pk_equipo">Equipo</dt><dd data-t="p3_eq">2 personas</dd></dl>
+            <div class="chips"><a class="chip linea" href="https://github.com/codewtato/tpi-ms2-solicitudes" target="_blank" rel="noopener" data-t="p_repo">Ver código ↗</a></div>
+          </div>
+        </article>
       </div>
-    </section>
-  </main>
+      <p class="p-mas"><span data-t="gh_text">Más código y proyectos en mi GitHub.</span> <a href="https://github.com/codewtato?tab=repositories" target="_blank" rel="noopener" data-t="gh_btn">Ver GitHub ↗</a></p>
+    </div>
+  </section>
 
-  <footer class="foot pad"><span data-t="foot_role">Matías D'Agostino, Desarrollador Full-Stack</span><span><span data-t="foot_city">Paraná</span> 31.73 S, 60.53 O <span id="clock">--:--</span></span></footer>
+  <!-- 6 · stack -->
+  <section class="esc" id="stack" data-esc data-isla="stack" style="--alto:330">
+    <div class="pantalla">
+      <h2 class="s-et mono" data-t="stack_p">Stack · con qué trabajo cada parte de un sistema</h2>
+      <div class="capa" style="--k:0" data-desde="0" data-hasta=".3334">
+        <h3 class="solo-lector" data-t="c1h">Backend y datos</h3>
+        <p class="mitad izq" aria-hidden="true">BACK</p><p class="mitad der" aria-hidden="true">END</p>
+        <div class="hueco"><p data-t="c1p">APIs y modelado de bases de datos relacionales y no relacionales.</p><ul><li>Java</li><li>Spring</li><li>Python</li><li>FastAPI</li><li>Node.js</li><li>R</li><li>MySQL</li><li>MongoDB</li></ul></div>
+      </div>
+      <div class="capa" style="--k:1" data-desde=".3334" data-hasta=".6667">
+        <h3 class="solo-lector">Frontend</h3>
+        <p class="mitad izq" aria-hidden="true">FRONT</p><p class="mitad der" aria-hidden="true">END</p>
+        <div class="hueco"><p data-t="c2p">Interfaces modernas y responsivas, con arquitectura modular.</p><ul><li>TypeScript</li><li>JavaScript</li><li>React</li><li>Tailwind</li><li>Vite</li><li>HTML</li><li>CSS</li></ul></div>
+      </div>
+      <div class="capa" style="--k:2" data-desde=".6667">
+        <h3 class="solo-lector" data-t="c3h">Herramientas</h3>
+        <p class="mitad izq" aria-hidden="true" data-t="c3a">HERRA</p><p class="mitad der" aria-hidden="true" data-t="c3b">MIENTAS</p>
+        <div class="hueco"><p data-t="c3p">Entornos Linux, control de versiones y entregas por sprints.</p><ul><li>Linux</li><li>Git</li><li>Bash</li><li>Jira</li><li>Trello</li><li>Scrum</li></ul></div>
+      </div>
+      <div class="s-pasos" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></div>
+    </div>
+  </section>
+
+  <!-- 7 · recorrido -->
+  <section class="esc" id="recorrido" data-esc data-isla="recorrido" style="--alto:210">
+    <div class="pantalla">
+      <div class="rec-izq">
+        <h2 data-t="rec_h">Recorrido</h2>
+        <p data-t="about_lead">Técnico en Programación y creador de Teire.</p>
+      </div>
+      <ol class="tl">
+        <li class="hito" data-desde=".05"><h3>UTN</h3><p data-t="h1p">Técnico Universitario en Programación. La base: Java, Python, bases de datos y trabajo en equipo.</p></li>
+        <li class="hito" data-desde=".3"><h3 data-t="h2h">Primeros sistemas</h3><p data-t="h2p">Trabajos integradores con backend, frontend y base de datos, como Viringo's Bar y Food Store.</p></li>
+        <li class="hito" data-desde=".55"><h3>Teire</h3><p data-t="h3p">Mi app, del servidor al instalador: 4 sistemas, 79 versiones en 4 semanas y más de 700 descargas.</p></li>
+        <li class="hito" data-desde=".8"><h3 data-t="h4h">Hoy</h3><p data-t="h4p">Disponible para empleo, freelance, colaboraciones y consultoría.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sobre-sec" data-isla="recorrido" aria-label="Sobre mí" data-t-aria="m_rec">
+    <div class="sobre">
+      <p class="cuerpo" data-t="about_body">Soy Técnico Universitario en Programación por la UTN. Aprendí construyendo: la facultad me dio la base y Teire me obligó a resolver todo lo demás, del servidor al instalador. Estoy abierto a sumarme a un equipo y a tomar proyectos freelance.</p>
+      <dl class="ahora">
+        <dt data-t="nk3">Uso a diario</dt><dd>Java, Spring Boot, Python, FastAPI, TypeScript, React</dd>
+        <dt data-t="nk4">Aprendiendo</dt><dd data-t="nv4">Tauri, Supabase y análisis de datos con R</dd>
+        <dt data-t="nk5">Disponible para</dt><dd data-t="nv5">Empleo, freelance, colaboraciones y consultoría</dd>
+        <dt data-t="k_loc">Ubicación</dt><dd data-t="v_loc">Paraná, Entre Ríos</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 8 · contacto -->
+  <div data-isla="contacto">
+    <section class="esc puente" id="escribime" data-esc style="--alto:160" aria-labelledby="contacto-h">
+      <div class="pantalla"><h2 class="gigante" id="contacto-h" data-t="contact_h">Escribime.</h2></div>
+    </section>
+    <section class="contacto" id="contacto">
+      <div class="c-grid">
+        <p class="c-intro" data-t="c_intro">¿Tenés un proyecto o un puesto? Contame y te respondo.</p>
+        <div class="info">
+          <dl>
+            <dt>Email</dt><dd id="mail">codewtato@gmail.com</dd>
+            <dt>WhatsApp</dt><dd><a href="https://wa.me/5493435015897" target="_blank" rel="noopener">+54 9 343 501 5897</a></dd>
+            <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/matias-d-agostino-291380357/" target="_blank" rel="noopener">matias-d-agostino</a></dd>
+            <dt>GitHub</dt><dd><a href="https://github.com/codewtato" target="_blank" rel="noopener">github.com/codewtato</a></dd>
+          </dl>
+          <button type="button" class="copiar" id="copy" data-t="copy">Copiar email</button>
+        </div>
+        <form class="form" id="form" novalidate>
+          <label for="f-nombre"><span data-t="l_name">Nombre</span><input id="f-nombre" name="nombre" autocomplete="name" required></label>
+          <label for="f-email"><span>Email</span><input id="f-email" name="email" type="email" autocomplete="email" required></label>
+          <label for="f-num"><span data-t="l_phone">Número (opcional)</span><input id="f-num" name="numero" type="tel" autocomplete="tel"></label>
+          <label for="f-asunto"><span data-t="l_subject">Asunto</span><input id="f-asunto" name="asunto" required></label>
+          <label class="full" for="f-msg"><span data-t="l_msg">Mensaje</span><textarea id="f-msg" name="mensaje" required></textarea></label>
+          <div class="hp" aria-hidden="true"><label for="f-web">No completar<input id="f-web" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+          <div class="acciones"><button class="enviar" id="send" type="submit" data-t="send">Enviar mensaje</button><button class="wa-btn" id="wa" type="button" data-t="send_wa">Enviar por WhatsApp</button></div>
+          <p class="estado" id="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <p class="c-nombre" aria-hidden="true">Matías D'Agostino</p>
+    </section>
+  </div>
+</main>
+
+<footer class="pie"><span data-t="foot_role">Matías D'Agostino, Desarrollador Full-Stack</span><span><span data-t="foot_city">Paraná</span> 31.73 S, 60.53 O <span id="clock">--:--</span></span></footer>
 </div>
 
 <script>
 (function(){
   var FORM_ENDPOINT='https://formsubmit.co/ajax/codewtato@gmail.com';
+  var WA_NUMBER='5493435015897';
 
-  /* ---------- i18n ---------- */
+  /* ---------- textos ---------- */
   var T={
     es:{
-      title:"Matías D'Agostino, Desarrollador Full-Stack",skip:"Saltar al contenido",loading:"Cargando portfolio",
-      nav_proj:"Proyectos",nav_about:"Sobre mí",nav_stack:"Stack",nav_contact:"Contacto",
-      cta_proj:"Ver proyectos",cta_contact:"Contactarme",
-      proj_h:"Proyectos",proj_p:"Mi proyecto principal, publicado y en uso. El código está en GitHub.",
+      title:"Matías D'Agostino, Desarrollador Full-Stack",skip:"Saltar al contenido",
+      m_inicio:"Inicio",m_que:"Qué hago",m_construi:"Cómo está hecha",m_proy:"Más proyectos",m_rec:"Recorrido y sobre mí",m_contacto:"Contacto",
+      cta_contact:"Contactarme",cta_teire:"Ver Teire",vista_simple:"Vista simple",vista_completa:"Vista completa",
+      vista_t_on:"Volver a la vista completa, con animaciones",vista_t_off:"Vista simple, sin animaciones",
+      avail:"Disponible para trabajar",role:"Desarrollador Full-Stack",
+      hero_p:"Programo el sistema completo y lo publico para que lo use gente.",scroll:"Deslizá",
+      frase:"Programo el sistema *completo*, lo *publico* y lo usa *gente* *de* *verdad.*",
+      frase_pie:"Técnico en Programación · UTN · creador de Teire",
       tei_label:"Proyecto destacado",tei_lead:"Una app gratuita para organizar tu día y compartirlo con tu gente.",
       tei_visit:"Visitar Teire",tei_dl:"Descargas en GitHub",
+      app_hoy:"Hoy",app_cosas:"3 cosas",app_hechas:"hechas",app_t1:"Mandar el informe",app_t2:"Llamar a Mateo",app_t3:"Fotos del viaje",app_t4:"Comprar pan",
+      app_chat:"Familia",app_m1:"¿Quién compra el pan?",app_m2:"Yo, ya lo anoté ✓",app_ejemplo:"Datos de ejemplo",app_sinc:"Sincronizado",
+      vid_alt:"La isla de Teire en el escritorio de Windows, abriéndose y cambiando de pestaña",vid_cap:"La isla de Teire, de verdad",vid_pause:"Pausar video",vid_play:"Reanudar video",
+      s1:"descargas en GitHub",s2:"versiones en 4 semanas",s3:"sistemas operativos",s4:"publicidad o analíticas",
+      feat_h:"Lo que construí en Teire",feat_p:"Diseño, desarrollo y publicación. Yo solo, de punta a punta.",ficha:"Ficha",
       fk1:"Plataformas",fv1:"Windows, Linux, Android e iPhone",fk2:"Tecnología",fk3:"Precio",fv3:"Gratis, sin publicidad",fk4:"Mi rol",fv4:"Diseño, desarrollo y publicación, yo solo",
-      vid_alt:"La isla de Teire en el escritorio de Windows, abriéndose y cambiando de pestaña",vid_pause:"Pausar video",vid_play:"Reanudar video",
-      s1:"descargas de instaladores en GitHub",s2:"versiones publicadas en 4 semanas",s3:"sistemas: Windows, Linux, Android e iPhone",s4:"publicidad, analíticas o venta de datos",
-      role:"Desarrollador Full-Stack",
-      avail:"Disponible para trabajar",
-      hero_p:"Programo el sistema completo y lo publico para que lo use gente.",
-      feat_h:"Lo que construí en Teire",
       ft1h:"App multiplataforma",ft1p:"Una sola app para Windows, Linux, Android e iPhone, con una isla de escritorio en Windows.",
       ft2h:"Tiempo real",ft2p:"Listas, chat y un espacio colaborativo donde ves los cambios de los demás al instante.",
       ft3h:"Funciona sin internet",ft3p:"Anda sin conexión y sincroniza los datos al volver.",
       ft4h:"Privacidad",ft4p:"Notas con PIN cifradas en el equipo, sin publicidad ni analíticas.",
       ft5h:"Asistente con IA",ft5p:"Teire IA crea, recuerda y manda cosas por voz o por texto. Por ahora solo en español.",
       ft6h:"Entrega continua",ft6p:"Publico versiones seguido y la app se actualiza sola en cada equipo.",
-      about_lead:"Técnico en Programación y creador de Teire.",
-      gh_text:"Más código y proyectos en mi GitHub.",gh_btn:"Ver GitHub",
-      about_h:"Sobre mí",about_p:"Paraná, Entre Ríos, Argentina.",
-      about_body:"Soy Técnico Universitario en Programación por la UTN. Aprendí construyendo: la facultad me dio la base y Teire me obligó a resolver todo lo demás, del servidor al instalador. Estoy abierto a sumarme a un equipo y a tomar proyectos freelance.",
-      nk1:"Estudié",nv1:"Técnico Universitario en Programación, UTN",nk2:"Construyendo",nk3:"Uso a diario",nk4:"Aprendiendo",nv4:"Tauri, Supabase y análisis de datos con R",nk5:"Disponible para",nv5:"Empleo, freelance, colaboraciones y consultoría",
-      stack_h:"Stack",stack_p:"Con qué trabajo cada parte de un sistema.",
+      proj_h:"Más proyectos",proj_p:"Trabajos de la tecnicatura, con su código en GitHub.",
+      pk_stack:"Stack",pk_equipo:"Equipo",p_repo:"Ver código ↗",p_video:"Ver demo ↗",
+      p1_et:"Trabajo final integrador · UTN",p1_desc:"Sistema web para automatizar las reservas de un bar y gestionar las señas.",p1_eq:"2 personas, con tutor",
+      p2_et:"Programación 4 · UTN",p2_desc:"Sistema de pedidos de comida: API REST en FastAPI con SQLModel y una web en React con TypeScript.",p2_eq:"Individual",
+      p3_et:"Metodología de Sistemas II · UTN",p3_h:"Gestión de solicitudes",p3_desc:"Un prototipo que andaba pero estaba mal armado, mejorado con refactoring seguro y pruebas, sin cambiar lo que hace.",p3_eq:"2 personas",
+      gh_text:"Más código y proyectos en mi GitHub.",gh_btn:"Ver GitHub ↗",
+      stack_p:"Stack · con qué trabajo cada parte de un sistema",
       c1h:"Backend y datos",c1p:"APIs y modelado de bases de datos relacionales y no relacionales.",
-      c2h:"Frontend",c2p:"Interfaces modernas y responsivas, con arquitectura modular.",
-      c3h:"Herramientas",c3p:"Entornos Linux, control de versiones y entregas por sprints.",
-      contact_h:"Escribime.",k_loc:"Ubicación",v_loc:"Paraná, Entre Ríos",
+      c2p:"Interfaces modernas y responsivas, con arquitectura modular.",
+      c3h:"Herramientas",c3a:"HERRA",c3b:"MIENTAS",c3p:"Entornos Linux, control de versiones y entregas por sprints.",
+      rec_h:"Recorrido",about_lead:"Técnico en Programación y creador de Teire.",
+      h1p:"Técnico Universitario en Programación. La base: Java, Python, bases de datos y trabajo en equipo.",
+      h2h:"Primeros sistemas",h2p:"Trabajos integradores con backend, frontend y base de datos, como Viringo's Bar y Food Store.",
+      h3p:"Mi app, del servidor al instalador: 4 sistemas, 79 versiones en 4 semanas y más de 700 descargas.",
+      h4h:"Hoy",h4p:"Disponible para empleo, freelance, colaboraciones y consultoría.",
+      about_body:"Soy Técnico Universitario en Programación por la UTN. Aprendí construyendo: la facultad me dio la base y Teire me obligó a resolver todo lo demás, del servidor al instalador. Estoy abierto a sumarme a un equipo y a tomar proyectos freelance.",
+      nk3:"Uso a diario",nk4:"Aprendiendo",nv4:"Tauri, Supabase y análisis de datos con R",nk5:"Disponible para",nv5:"Empleo, freelance, colaboraciones y consultoría",
+      k_loc:"Ubicación",v_loc:"Paraná, Entre Ríos",
+      contact_h:"Escribime.",c_intro:"¿Tenés un proyecto o un puesto? Contame y te respondo.",
       copy:"Copiar email",copied:"Email copiado",copy_sel:"Seleccionado, copialo con Ctrl+C",
       l_name:"Nombre",l_phone:"Número (opcional)",l_subject:"Asunto",l_msg:"Mensaje",send:"Enviar mensaje",send_wa:"Enviar por WhatsApp",sending:"Enviando...",wa_hi:"Hola Matías, soy {n}.",wa_subject:"Asunto",wa_email:"Email",wa_phone:"Número",
       st_missing:"Completá nombre, email, asunto y mensaje para enviar.",
       st_ok:"Mensaje enviado. Te respondo a la brevedad.",
       st_err:"No se pudo enviar el mensaje. Probá de nuevo, usá el botón de WhatsApp o escribime a codewtato@gmail.com.",
-      foot_role:"Matías D'Agostino, Desarrollador Full-Stack",foot_city:"Paraná",lang_label:"Switch to English",lang_btn:"EN"
+      foot_role:"Matías D'Agostino, Desarrollador Full-Stack",foot_city:"Paraná",lang_label:"Switch to English",lang_btn:"EN",
+      isla:{inicio:"Inicio","que-hago":"Qué hago",teire:"Teire",construi:"Cómo está hecha",proyectos:"Proyectos",stack:"Stack",recorrido:"Recorrido",contacto:"Escribime"},
+      det_teire:["mi app","700+ descargas","la isla, de verdad"],det_stack:["Backend","Frontend","Herramientas"],de:"de",wa_corto:"WhatsApp ↗"
     },
     en:{
-      title:"Matías D'Agostino, Full-Stack Developer",skip:"Skip to content",loading:"Loading portfolio",
-      nav_proj:"Projects",nav_about:"About",nav_stack:"Stack",nav_contact:"Contact",
-      cta_proj:"See projects",cta_contact:"Get in touch",
-      proj_h:"Projects",proj_p:"My main project, shipped and in use. The code is on GitHub.",
+      title:"Matías D'Agostino, Full-Stack Developer",skip:"Skip to content",
+      m_inicio:"Home",m_que:"What I do",m_construi:"How it's built",m_proy:"More projects",m_rec:"Path and about",m_contacto:"Contact",
+      cta_contact:"Get in touch",cta_teire:"See Teire",vista_simple:"Simple view",vista_completa:"Full view",
+      vista_t_on:"Back to the full view, with animations",vista_t_off:"Simple view, no animations",
+      avail:"Available for work",role:"Full-Stack Developer",
+      hero_p:"I build the whole system and ship it for real people to use.",scroll:"Scroll",
+      frase:"I build the *whole* system, I *ship* it, and *real* *people* use it.",
+      frase_pie:"Programming technician · UTN · creator of Teire",
       tei_label:"Featured project",tei_lead:"A free app to organize your day and share it with your people.",
       tei_visit:"Visit Teire",tei_dl:"Downloads on GitHub",
+      app_hoy:"Today",app_cosas:"3 things",app_hechas:"done",app_t1:"Send the report",app_t2:"Call Mateo",app_t3:"Trip photos",app_t4:"Buy bread",
+      app_chat:"Family",app_m1:"Who's buying bread?",app_m2:"Me, already added it ✓",app_ejemplo:"Sample data",app_sinc:"Synced",
+      vid_alt:"Teire's island on the Windows desktop, opening and switching tabs",vid_cap:"Teire's island, for real",vid_pause:"Pause video",vid_play:"Play video",
+      s1:"downloads on GitHub",s2:"releases in 4 weeks",s3:"operating systems",s4:"ads or analytics",
+      feat_h:"What I built in Teire",feat_p:"Design, development and release. Solo, end to end.",ficha:"Fact sheet",
       fk1:"Platforms",fv1:"Windows, Linux, Android and iPhone",fk2:"Tech",fk3:"Price",fv3:"Free, no ads",fk4:"My role",fv4:"Design, development and release, solo",
-      vid_alt:"Teire's island on the Windows desktop, opening and switching tabs",vid_pause:"Pause video",vid_play:"Play video",
-      s1:"installer downloads on GitHub",s2:"releases shipped in 4 weeks",s3:"systems: Windows, Linux, Android and iPhone",s4:"ads, analytics or data sales",
-      role:"Full-Stack Developer",
-      avail:"Available for work",
-      hero_p:"I build the whole system and ship it for real people to use.",
-      feat_h:"What I built in Teire",
       ft1h:"Cross-platform app",ft1p:"One app for Windows, Linux, Android and iPhone, with a desktop island on Windows.",
       ft2h:"Real time",ft2p:"Lists, chat and a collaborative space where you see other people's changes instantly.",
       ft3h:"Works offline",ft3p:"Runs without a connection and syncs the data when you're back.",
       ft4h:"Privacy",ft4p:"PIN-protected notes encrypted on the device, with no ads or analytics.",
       ft5h:"AI assistant",ft5p:"Teire AI creates, reminds and sends things by voice or text. Spanish only for now.",
       ft6h:"Continuous delivery",ft6p:"I ship versions often and the app updates itself on every device.",
-      about_lead:"Programming technician and creator of Teire.",
-      gh_text:"More code and projects on my GitHub.",gh_btn:"See GitHub",
-      about_h:"About",about_p:"Paraná, Entre Ríos, Argentina.",
-      about_body:"I hold a university technical degree in programming from UTN. I learned by building: university gave me the base, and Teire forced me to solve everything else, from the server to the installer. I'm open to joining a team and taking on freelance projects.",
-      nk1:"Studied",nv1:"University Technician in Programming, UTN",nk2:"Building",nk3:"Daily stack",nk4:"Learning",nv4:"Tauri, Supabase and data analysis with R",nk5:"Open to",nv5:"Full-time roles, freelance, collaborations and consulting",
-      stack_h:"Stack",stack_p:"What I use for each part of a system.",
+      proj_h:"More projects",proj_p:"Coursework systems, with their code on GitHub.",
+      pk_stack:"Stack",pk_equipo:"Team",p_repo:"See code ↗",p_video:"See demo ↗",
+      p1_et:"Final integrative project · UTN",p1_desc:"Web system that automates a bar's reservations and manages deposits.",p1_eq:"2 people, with a tutor",
+      p2_et:"Programming 4 · UTN",p2_desc:"Food ordering system: a REST API in FastAPI with SQLModel and a React web app in TypeScript.",p2_eq:"Solo",
+      p3_et:"Systems Methodology II · UTN",p3_h:"Request management",p3_desc:"A prototype that worked but was badly structured, improved with safe refactoring and tests, without changing what it does.",p3_eq:"2 people",
+      gh_text:"More code and projects on my GitHub.",gh_btn:"See GitHub ↗",
+      stack_p:"Stack · what I use for each part of a system",
       c1h:"Backend and data",c1p:"APIs and modeling of relational and non-relational databases.",
-      c2h:"Frontend",c2p:"Modern, responsive interfaces with modular architecture.",
-      c3h:"Tools",c3p:"Linux environments, version control and sprint-based delivery.",
-      contact_h:"Write to me.",k_loc:"Location",v_loc:"Paraná, Entre Ríos, Argentina",
+      c2p:"Modern, responsive interfaces with modular architecture.",
+      c3h:"Tools",c3a:"TO",c3b:"OLS",c3p:"Linux environments, version control and sprint-based delivery.",
+      rec_h:"Path",about_lead:"Programming technician and creator of Teire.",
+      h1p:"University Technician in Programming. The base: Java, Python, databases and teamwork.",
+      h2h:"First systems",h2p:"Integrative projects with backend, frontend and database, like Viringo's Bar and Food Store.",
+      h3p:"My app, from the server to the installer: 4 systems, 79 releases in 4 weeks and over 700 downloads.",
+      h4h:"Today",h4p:"Available for full-time roles, freelance, collaborations and consulting.",
+      about_body:"I hold a university technical degree in programming from UTN. I learned by building: university gave me the base, and Teire forced me to solve everything else, from the server to the installer. I'm open to joining a team and taking on freelance projects.",
+      nk3:"Daily stack",nk4:"Learning",nv4:"Tauri, Supabase and data analysis with R",nk5:"Open to",nv5:"Full-time roles, freelance, collaborations and consulting",
+      k_loc:"Location",v_loc:"Paraná, Entre Ríos, Argentina",
+      contact_h:"Write to me.",c_intro:"Got a project or a role? Tell me about it and I'll get back to you.",
       copy:"Copy email",copied:"Email copied",copy_sel:"Selected, copy it with Ctrl+C",
       l_name:"Name",l_phone:"Phone (optional)",l_subject:"Subject",l_msg:"Message",send:"Send message",send_wa:"Send via WhatsApp",sending:"Sending...",wa_hi:"Hi Matías, I'm {n}.",wa_subject:"Subject",wa_email:"Email",wa_phone:"Phone",
       st_missing:"Fill in your name, email, subject and message to send.",
       st_ok:"Message sent. I'll get back to you soon.",
       st_err:"The message could not be sent. Try again, use the WhatsApp button or email me at codewtato@gmail.com.",
-      foot_role:"Matías D'Agostino, Full-Stack Developer",foot_city:"Paraná",lang_label:"Cambiar a español",lang_btn:"ES"
+      foot_role:"Matías D'Agostino, Full-Stack Developer",foot_city:"Paraná",lang_label:"Cambiar a español",lang_btn:"ES",
+      isla:{inicio:"Home","que-hago":"What I do",teire:"Teire",construi:"How it's built",proyectos:"Projects",stack:"Stack",recorrido:"Path",contacto:"Write to me"},
+      det_teire:["my app","700+ downloads","the island, for real"],det_stack:["Backend","Frontend","Tools"],de:"of",wa_corto:"WhatsApp ↗"
     }
   };
   var lang='es';
   try{var saved=localStorage.getItem('lang');if(saved==='es'||saved==='en') lang=saved;else lang=(navigator.language||'es').toLowerCase().indexOf('es')===0?'es':'en';}
   catch(e){lang=(navigator.language||'es').toLowerCase().indexOf('es')===0?'es':'en';}
-  var statusKey=null;
   function t(k){return T[lang][k];}
-  function apply(){
-    var d=T[lang];
-    document.documentElement.setAttribute('lang',lang);
-    document.title=d.title;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'),function(el){var v=d[el.getAttribute('data-t')];if(v!==undefined) el.textContent=v;});
-    Array.prototype.forEach.call(document.querySelectorAll('[data-t-alt]'),function(el){el.setAttribute('alt',d[el.getAttribute('data-t-alt')]);});
-    Array.prototype.forEach.call(document.querySelectorAll('[data-t-aria]'),function(el){el.setAttribute('aria-label',d[el.getAttribute('data-t-aria')]);});
-    var lb=document.getElementById('lang');lb.textContent=d.lang_btn;lb.setAttribute('aria-label',d.lang_label);
-    vbtn.textContent=video.paused?d.vid_play:d.vid_pause;
-    if(statusKey) statusEl.textContent=d[statusKey];
+  var $=function(id){return document.getElementById(id);};
+  var body=document.body,root=document.documentElement;
+  var statusKey=null,statusEl=$('status');
+
+  /* ---------- vista: completa o simple (también si el sistema pide menos movimiento) ---------- */
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var vista=null;
+  try{var q=new URLSearchParams(location.search).get('vista');if(q==='simple'||q==='completa') vista=q;}catch(e){}
+  if(!vista){try{vista=localStorage.getItem('vista');}catch(e){}}
+  if(vista!=='simple'&&vista!=='completa') vista=reduce?'simple':'completa';
+  function quieto(){return vista==='simple';}
+
+  /* ---------- la frase que se prende palabra por palabra ---------- */
+  function armarFrase(){
+    var el=$('frase'),words=t('frase').split(' '),n=words.length;
+    el.textContent='';el.style.setProperty('--n',n);
+    el.setAttribute('aria-label',t('frase').replace(/\*/g,''));
+    words.forEach(function(w,i){
+      var em=/^\*.*\*[.,]?$/.test(w),txt=w.replace(/\*/g,''),s=document.createElement('span');
+      s.className='w';s.style.setProperty('--i',i);s.setAttribute('aria-hidden','true');
+      if(em){var e=document.createElement('em');e.textContent=txt;s.appendChild(e);}else s.textContent=txt;
+      el.appendChild(s);if(i<n-1) el.appendChild(document.createTextNode(' '));
+    });
   }
 
-  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ptr={x:-9999,y:-9999};
-  window.addEventListener('pointermove',function(e){ptr.x=e.clientX;ptr.y=e.clientY;});
+  /* ---------- el nombre entra en ola ---------- */
+  var k=0;
+  Array.prototype.forEach.call(document.querySelectorAll('.nombre .ln'),function(ln){
+    var txt=ln.textContent;ln.textContent='';
+    for(var i=0;i<txt.length;i++){var s=document.createElement('span');s.className='l';s.style.setProperty('--i',k++);s.textContent=txt[i];ln.appendChild(s);}
+  });
 
-  /* ---------- video: pause control, still image for reduced motion ---------- */
-  var video=document.getElementById('isla'),vbtn=document.getElementById('vbtn'),still=document.getElementById('islaStill'),statusEl=document.getElementById('status');
-  if(reduce){video.removeAttribute('autoplay');video.pause();video.hidden=true;vbtn.hidden=true;still.hidden=false;still.setAttribute('alt','');}
+  /* ---------- video de la isla: se carga cuando hace falta ---------- */
+  var video=$('islaVid'),vbtn=$('vbtn'),foto=$('islaFoto'),videoListo=false;
+  function cargarVideo(){
+    if(videoListo||reduce) return;videoListo=true;
+    Array.prototype.forEach.call(video.querySelectorAll('source'),function(s){s.src=s.getAttribute('data-src');});
+    video.load();
+  }
+  if(reduce){video.hidden=true;vbtn.hidden=true;foto.hidden=false;}
+  function jugar(on){
+    if(reduce) return;
+    if(on){cargarVideo();if(video.paused&&!video.dataset.pausadoPorVos){var p=video.play();if(p&&p.catch)p.catch(function(){});}}
+    else if(!video.paused) video.pause();
+  }
   vbtn.addEventListener('click',function(){
-    if(video.paused){var p=video.play();if(p&&p.catch)p.catch(function(){});}else video.pause();
+    if(video.paused){video.dataset.pausadoPorVos='';cargarVideo();var p=video.play();if(p&&p.catch)p.catch(function(){});}
+    else{video.dataset.pausadoPorVos='1';video.pause();}
   });
   video.addEventListener('play',function(){vbtn.textContent=t('vid_pause');});
   video.addEventListener('pause',function(){vbtn.textContent=t('vid_play');});
 
-  document.getElementById('lang').addEventListener('click',function(){
+  /* ---------- motor: avance de cada escena ---------- */
+  var escs=[].slice.call(document.querySelectorAll('[data-esc]'));
+  var zonas=[].slice.call(document.querySelectorAll('[data-isla]'));
+  var riel=$('riel'),rielSec=$('construi'),teire=$('teire');
+  function medir(){
+    escs.forEach(function(e){
+      var r=e.getBoundingClientRect();
+      e._top=r.top+window.scrollY;e._h=e.offsetHeight;e._p=-1;
+      e._items=[].slice.call(e.querySelectorAll('[data-desde]'));
+      e._cont=[].slice.call(e.querySelectorAll('[data-contar]'));
+    });
+    var dist=Math.max(0,riel.scrollWidth-window.innerWidth);
+    rielSec.style.setProperty('--dist',dist);
+  }
+  function lim(v){return v<0?0:v>1?1:v;}
+  function avance(e){
+    if(quieto()) return 1;
+    var vh=window.innerHeight,trav=Math.max(e._h-vh,1);
+    return lim((window.scrollY-e._top)/trav);
+  }
+  function pintar(e,p){
+    e._p=p;e.style.setProperty('--p',p.toFixed(4));
+    e._items.forEach(function(it){
+      var d=parseFloat(it.getAttribute('data-desde')),h=it.hasAttribute('data-hasta')?parseFloat(it.getAttribute('data-hasta')):2;
+      it.classList.toggle('on',quieto()||(p>=d&&p<h)||(p>=1&&h>1));
+    });
+    e._cont.forEach(function(c){
+      var de=parseFloat(c.getAttribute('data-de')),a=parseFloat(c.getAttribute('data-a')),n=+c.getAttribute('data-contar');
+      var x=quieto()?1:lim((p-de)/(a-de));x=1-Math.pow(1-x,3);
+      c.textContent=Math.round(n*x)+(x>=1?(c.getAttribute('data-suf')||''):'');
+    });
+  }
+  /* la isla dice en qué parte estás */
+  var islaSec=$('islaSec'),islaDet=$('islaDet'),isla=$('isla'),cta=$('ctaBarra'),zonaActual=null,detActual=null;
+  function detalle(id,p){
+    if(id==='teire') return p<.6?t('det_teire')[0]:p<.74?t('det_teire')[1]:t('det_teire')[2];
+    if(id==='construi'){var n=riel.children.length;return Math.min(n,Math.floor(p*n)+1)+' / '+n;}
+    if(id==='proyectos') return (p<.27?1:p<.67?2:3)+' '+t('de')+' 3';
+    if(id==='stack') return t('det_stack')[Math.min(2,Math.floor(p*3))];
+    return '';
+  }
+  function ajustarIsla(){
+    isla.style.width='auto';var w=isla.getBoundingClientRect().width;
+    isla.style.width=isla._w?isla._w+'px':w+'px';
+    void isla.offsetWidth;isla.style.width=w+'px';isla._w=w;
+  }
+  function actualizarIsla(forzar){
+    var mid=window.innerHeight*.5,z=null;
+    for(var i=0;i<zonas.length;i++){var r=zonas[i].getBoundingClientRect();if(r.top<=mid&&r.bottom>mid){z=zonas[i];break;}}
+    if(!z) z=zonas[zonas.length-1];
+    var id=z.getAttribute('data-isla'),esc=z.hasAttribute('data-esc')?z:z.querySelector('[data-esc]');
+    var det=quieto()?'':detalle(id,esc?(esc._p<0?0:esc._p):0);
+    if(id!==zonaActual||det!==detActual||forzar){
+      var cambio=id!==zonaActual;
+      zonaActual=id;detActual=det;body.setAttribute('data-zona',id);
+      islaSec.textContent=t('isla')[id];islaDet.textContent=det?'· '+det:'';
+      ajustarIsla();
+      if(cambio&&!forzar){isla.classList.remove('pulso');void isla.offsetWidth;isla.classList.add('pulso');}
+      Array.prototype.forEach.call(document.querySelectorAll('[data-menu]'),function(a){a.classList.toggle('activo',a.getAttribute('data-menu')===id);});
+      var enContacto=id==='contacto';
+      cta.classList.toggle('wa',enContacto);cta.classList.toggle('v',!enContacto);
+      if(enContacto){cta.textContent=t('wa_corto');cta.href='https://wa.me/'+WA_NUMBER;cta.target='_blank';cta.rel='noopener';}
+      else{cta.textContent=t('cta_contact');cta.href='#contacto';cta.removeAttribute('target');}
+    }
+  }
+  var pendiente=false;
+  function cuadro(){
+    pendiente=false;
+    var max=Math.max(1,root.scrollHeight-window.innerHeight);
+    root.style.setProperty('--g',(window.scrollY/max).toFixed(4));
+    escs.forEach(function(e){
+      var r=e.getBoundingClientRect();
+      if(r.bottom<-50||r.top>window.innerHeight+50){
+        /* fuera de pantalla: lo dejamos en su borde para que no salte al volver */
+        var pf=r.bottom<0?1:0;if(quieto()) pf=1;
+        if(e._p!==pf) pintar(e,pf);
+        return;
+      }
+      var p=avance(e);if(Math.abs(p-e._p)>.0004) pintar(e,p);
+    });
+    var vv=teire._p>=.74&&teire.getBoundingClientRect().bottom>0&&teire.getBoundingClientRect().top<window.innerHeight;
+    teire.classList.toggle('ver-video',teire._p>=.74);
+    jugar(quieto()?teire.getBoundingClientRect().top<window.innerHeight&&teire.getBoundingClientRect().bottom>0:vv);
+    actualizarIsla(false);
+  }
+  /* requestAnimationFrame; si la pestaña está en segundo plano y no llega, un temporizador hace lo mismo */
+  function pedir(){
+    if(pendiente) return;pendiente=true;
+    requestAnimationFrame(function(){if(pendiente) cuadro();});
+    setTimeout(function(){if(pendiente) cuadro();},120);
+  }
+  window.addEventListener('scroll',pedir,{passive:true});
+  window.addEventListener('resize',function(){medir();pedir();});
+  if('ResizeObserver' in window) new ResizeObserver(function(){medir();pedir();}).observe(document.querySelector('main'));
+
+  /* ---------- menú de la isla ---------- */
+  var menu=$('menu');
+  function abrirMenu(on){menu.hidden=!on;isla.setAttribute('aria-expanded',on?'true':'false');if(on){var a=menu.querySelector('a.activo')||menu.querySelector('a');a.focus();}}
+  isla.addEventListener('click',function(){abrirMenu(menu.hidden);});
+  menu.addEventListener('click',function(e){if(e.target.closest('a')) abrirMenu(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){abrirMenu(false);isla.focus();}});
+  document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('.isla-caja')) abrirMenu(false);});
+
+  /* ---------- vista simple ---------- */
+  var vistaBtn=$('vistaBtn'),vistaLink=$('vistaLink');
+  function aplicarVista(){
+    body.classList.toggle('quieto',quieto());
+    vistaBtn.setAttribute('aria-pressed',quieto()?'true':'false');
+    vistaBtn.title=quieto()?t('vista_t_on'):t('vista_t_off');
+    vistaBtn.setAttribute('aria-label',vistaBtn.title);
+    vistaLink.textContent=quieto()?t('vista_completa'):t('vista_simple');
+    medir();cuadro();actualizarIsla(true);
+  }
+  function cambiarVista(){
+    vista=quieto()?'completa':'simple';
+    try{localStorage.setItem('vista',vista);}catch(e){}
+    var ancla=zonaActual;aplicarVista();
+    var dest=document.querySelector('[data-isla="'+ancla+'"]');if(dest) dest.scrollIntoView();
+  }
+  vistaBtn.addEventListener('click',cambiarVista);
+  vistaLink.addEventListener('click',cambiarVista);
+
+  /* ---------- idioma ---------- */
+  function aplicarIdioma(){
+    var d=T[lang];
+    root.setAttribute('lang',lang);document.title=d.title;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'),function(el){var v=d[el.getAttribute('data-t')];if(typeof v==='string') el.textContent=v;});
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t-aria]'),function(el){el.setAttribute('aria-label',d[el.getAttribute('data-t-aria')]);});
+    var lb=$('lang');lb.textContent=d.lang_btn;lb.setAttribute('aria-label',d.lang_label);
+    vbtn.textContent=video.paused?d.vid_play:d.vid_pause;
+    if(statusKey) statusEl.textContent=d[statusKey];
+    armarFrase();
+  }
+  $('lang').addEventListener('click',function(){
     lang=lang==='es'?'en':'es';
     try{localStorage.setItem('lang',lang);}catch(e){}
-    apply();
+    aplicarIdioma();zonaActual=null;medir();cuadro();
   });
-  apply();
 
-  /* ---------- preloader: counter, then the curtain lifts ---------- */
-  var pre=document.getElementById('pre'),num=document.getElementById('preNum');
-  if(!reduce){
-    pre.hidden=false;
-    var t0=performance.now(),dur=1100;
-    (function step(now){
-      var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,2.2);
-      num.textContent=Math.round(e*100);
-      if(k<1) requestAnimationFrame(step);
-      else{pre.classList.add('done');setTimeout(function(){pre.hidden=true;},900);}
-    })(t0);
-  }
+  aplicarIdioma();
+  aplicarVista();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){medir();cuadro();actualizarIsla(true);});
 
-  /* ---------- dot grid ---------- */
-  var hero=document.getElementById('hero'),cv=document.getElementById('dots'),cx=cv.getContext('2d'),W=0,H=0;
-  function size(){
-    var r=hero.getBoundingClientRect();if(!r.width) return;
-    var d=Math.min(window.devicePixelRatio||1,2);
-    W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
-  }
-  if('ResizeObserver' in window) new ResizeObserver(size).observe(hero);
-  window.addEventListener('resize',size);size();
-  function draw(now){
-    if(W&&!document.hidden){
-      var r=hero.getBoundingClientRect();
-      if(r.bottom>0&&r.top<window.innerHeight){
-        var px=ptr.x-r.left,py=ptr.y-r.top,inside=ptr.x>=r.left&&ptr.x<=r.right&&ptr.y>=r.top&&ptr.y<=r.bottom;
-        var pitch=26,R=170;
-        cx.clearRect(0,0,W,H);
-        var cols=Math.ceil(W/pitch)+1,rows=Math.ceil(H/pitch)+1;
-        for(var j=0;j<rows;j++){
-          for(var i=0;i<cols;i++){
-            var bx=i*pitch+pitch/2,by=j*pitch+pitch/2,x=bx,y=by,f=0;
-            if(inside){
-              var dx=bx-px,dy=by-py,d=Math.sqrt(dx*dx+dy*dy);
-              if(d<R&&d>0.01){f=1-d/R;var push=f*f*30;x=bx+dx/d*push;y=by+dy/d*push;}
-            }
-            var amb=reduce?0:(Math.sin(i*0.35+j*0.25+now*0.0012)+1)*0.25;
-            var rad=1.2+amb*0.8+f*3.4;
-            cx.fillStyle='rgba('+Math.round(11+79*f)+','+Math.round(11+32*f)+','+Math.round(11+244*f)+','+(0.26+0.7*f).toFixed(2)+')';
-            cx.beginPath();cx.arc(x,y,rad,0,6.2832);cx.fill();
-          }
-        }
-      }
-    }
-    requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-
-  /* ---------- nav name: hidden while the big name is on screen ---------- */
-  var bigName=document.querySelector('.hero h1');
-  if('IntersectionObserver' in window&&bigName){
-    new IntersectionObserver(function(es){document.body.classList.toggle('hero-in',es[0].isIntersecting);},{rootMargin:'-56px 0px 0px 0px'}).observe(bigName);
-  }
-
-  /* ---------- clock, Parana ---------- */
-  var clock=document.getElementById('clock');
+  /* ---------- reloj de Paraná ---------- */
+  var clock=$('clock');
   function tick(){try{clock.textContent=new Intl.DateTimeFormat('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'}).format(new Date());}catch(e){}}
   tick();setInterval(tick,15000);
 
-  /* ---------- copy email ---------- */
-  var copy=document.getElementById('copy'),copyTimer;
+  /* ---------- copiar email ---------- */
+  var copy=$('copy'),copyTimer;
   copy.addEventListener('click',function(){
     clearTimeout(copyTimer);
     var reset=function(){copyTimer=setTimeout(function(){copy.textContent=t('copy');},2000);};
     var done=function(){copy.textContent=t('copied');reset();};
     var fallback=function(){
-      var r=document.createRange();r.selectNodeContents(document.getElementById('mail'));
+      var r=document.createRange();r.selectNodeContents($('mail'));
       var s=window.getSelection();s.removeAllRanges();s.addRange(r);
       copy.textContent=t('copy_sel');reset();
     };
     try{navigator.clipboard.writeText('codewtato@gmail.com').then(done,fallback);}catch(e){fallback();}
   });
 
-  /* ---------- contact form: real submission through FormSubmit ---------- */
-  var form=document.getElementById('form'),send=document.getElementById('send');
+  /* ---------- formulario: se envía por FormSubmit o se arma el WhatsApp ---------- */
+  var form=$('form'),send=$('send');
   function setStatus(key){statusKey=key;statusEl.textContent=key?t(key):'';}
   function firstInvalid(){
     var bad=null;
@@ -525,8 +975,7 @@ a.chip:not(.line):hover{background:var(--ink)}
     });
     return bad;
   }
-  var WA_NUMBER='5493435015897';
-  document.getElementById('wa').addEventListener('click',function(){
+  $('wa').addEventListener('click',function(){
     var bad=firstInvalid();
     if(bad){setStatus('st_missing');bad.focus();return;}
     var lines=[
@@ -541,7 +990,7 @@ a.chip:not(.line):hover{background:var(--ink)}
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();
-    if(document.getElementById('f-web').value) return; /* honeypot: bots fill it */
+    if($('f-web').value) return;
     var bad=firstInvalid();
     if(bad){setStatus('st_missing');bad.focus();return;}
     var payload={

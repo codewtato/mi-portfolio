@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Boceto · Portafolio de Matías con escenas que reaccionan al scroll</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --papel:#EFEEE8; --tinta:#0E0E11; --violeta:#5B3DF5; --violeta-claro:#8C78FF;
+  --gris:#5E5C66; --linea:#D9D7CF; --naranja:#FF8A3D;
+  --sans:"Familjen Grotesk","Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono","JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+body{background:#E6E4DC;color:var(--tinta);font:15px/1.5 var(--sans);padding:48px 56px 64px;width:1400px}
+.mono{font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+
+/* Cabecera */
+.cab{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:end;padding-bottom:28px;border-bottom:1px solid #C9C6BC}
+.cab h1{font-size:64px;line-height:.95;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+.cab h1 em{font-style:italic;color:var(--violeta)}
+.cab p{color:#3d3b44;max-width:58ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid #BEBAB0;border-radius:99px;padding:4px 10px;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;background:#F3F2ED}
+.chip.v{background:var(--violeta);color:#fff;border-color:var(--violeta)}
+
+/* Firma */
+.firma{margin:28px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--tinta);color:#F4F2EC;border-radius:22px;padding:26px 30px}
+.firma h2{font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.firma p{color:#B9B6C4;font-size:14px;max-width:70ch}
+.islas{display:flex;flex-direction:column;gap:8px}
+.isla{display:inline-flex;align-items:center;gap:8px;background:#1C1B21;border:1px solid #2E2C36;border-radius:99px;padding:7px 14px 7px 8px;font:600 12px var(--sans);color:#F4F2EC;white-space:nowrap}
+.isla i{width:20px;height:20px;border-radius:50%;background:var(--naranja);display:inline-block;flex:none}
+.isla b{color:var(--violeta-claro);font-weight:600}
+.isla.ancha{padding-right:18px}
+
+/* Escenas */
+.escena{display:grid;grid-template-columns:330px 1fr;gap:34px;padding:34px 0;border-bottom:1px solid #C9C6BC}
+.escena.pico{background:linear-gradient(90deg,rgba(91,61,245,.08),transparent 70%);margin:0 -24px;padding:34px 24px;border-radius:18px;border-bottom:0}
+.info .num{font:600 11px var(--mono);color:var(--violeta);letter-spacing:.06em}
+.info h3{font-size:30px;line-height:1;letter-spacing:-.025em;margin:6px 0 10px}
+.info .siente{font-size:13px;color:#3d3b44;margin-bottom:12px}
+.info .siente b{color:var(--tinta)}
+.info ul{list-style:none;display:grid;gap:7px;font-size:13.5px;color:#2b2a30}
+.info li{padding-left:16px;position:relative}
+.info li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--violeta)}
+.tec{margin-top:12px;font:12px/1.45 var(--mono);color:#55535d;background:#F3F2ED;border:1px dashed #BEBAB0;border-radius:10px;padding:9px 11px}
+.tec b{color:var(--tinta)}
+.alto{display:inline-block;margin-top:10px;font:600 11px var(--mono);background:var(--tinta);color:#fff;border-radius:6px;padding:3px 8px}
+
+.tira{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.cuadro .rotulo{display:flex;justify-content:space-between;font:600 10.5px var(--mono);letter-spacing:.05em;color:#6b6873;margin-bottom:6px;text-transform:uppercase}
+.cuadro .rotulo span:last-child{color:var(--violeta)}
+.f{aspect-ratio:16/10;border-radius:12px;overflow:hidden;position:relative;background:var(--papel);box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 24px -14px rgba(20,16,40,.35);border:1px solid #D2CFC6}
+.f.osc{background:var(--tinta);border-color:#222}
+.puntos{background-image:radial-gradient(#C9C6BC 1px,transparent 1.2px);background-size:14px 14px}
+.f .nav{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:5}
+.f .nav .p{background:var(--tinta);color:#fff;border-radius:99px;font:600 7px var(--sans);padding:4px 8px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.f.osc .nav .p{background:#25242B}
+.f .nav .p i{width:8px;height:8px;border-radius:50%;background:var(--naranja);display:inline-block}
+.f .nav .p b{color:var(--violeta-claro)}
+.f .nav .aa{background:var(--tinta);color:#fff;border-radius:99px;font:700 7px var(--sans);padding:4px 6px}
+.f .logo{position:absolute;top:9px;left:12px;font:700 8px var(--sans);letter-spacing:-.01em}
+.f.osc .logo{color:#fff}
+.barra{position:absolute;left:0;bottom:0;height:3px;background:var(--violeta)}
+.flecha{position:absolute;font:600 8px var(--mono);color:var(--violeta)}
+
+/* Escena 1: nombre */
+.nombre{position:absolute;left:12px;bottom:14px;font:700 46px/0.86 var(--sans);letter-spacing:-.05em;color:var(--tinta);display:flex}
+.nombre span{display:inline-block}
+.cortado{overflow:hidden;height:30px;bottom:14px}
+.cortado span:nth-child(1){transform:translateY(0)}
+.cortado span:nth-child(2){transform:translateY(55%)}
+.cortado span:nth-child(3){transform:translateY(85%)}
+.cortado span:nth-child(n+4){transform:translateY(110%)}
+.ola span{animation:ola 3.2s cubic-bezier(.16,1,.3,1) infinite}
+.ola span:nth-child(2){animation-delay:.06s}.ola span:nth-child(3){animation-delay:.12s}.ola span:nth-child(4){animation-delay:.18s}.ola span:nth-child(5){animation-delay:.24s}.ola span:nth-child(6){animation-delay:.3s}
+@keyframes ola{0%,10%{transform:translateY(110%)}35%,100%{transform:translateY(0)}}
+.sub{position:absolute;left:12px;font:500 8px var(--sans);color:#3d3b44}
+.btns{position:absolute;right:12px;bottom:12px;display:flex;gap:4px}
+.btns .b{font:600 6.5px var(--sans);border-radius:99px;padding:4px 7px;border:1px solid var(--tinta)}
+.btns .b.v{background:var(--violeta);color:#fff;border-color:var(--violeta)}
+.panel{position:absolute;background:var(--tinta);border-radius:6px}
+.abre{animation:abre 3.6s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes abre{0%,15%{clip-path:inset(46% 46% 46% 46% round 8px)}70%,100%{clip-path:inset(0 0 0 0 round 0)}}
+
+/* Escena 2: manifiesto */
+.mani{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 18px;text-align:center;font:600 13px/1.2 var(--sans);letter-spacing:-.02em;color:#F4F2EC}
+.mani w{opacity:.16}
+.mani w.on{opacity:1}
+.mani em{font-style:italic;color:var(--violeta-claro)}
+.vivo w{animation:luz 4s linear infinite}
+@keyframes luz{0%{opacity:.16}20%,100%{opacity:1}}
+
+/* Escena 3: Teire */
+.gigante{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 96px/1 var(--sans);letter-spacing:-.06em;color:#F4F2EC;white-space:nowrap}
+.ventana{position:absolute;background:#17161C;border:1px solid #33313B;border-radius:8px;overflow:hidden}
+.ventana .tb{height:11px;background:#222129;display:flex;gap:3px;align-items:center;padding-left:5px}
+.ventana .tb i{width:4px;height:4px;border-radius:50%;background:#55525E}
+.fila{display:flex;align-items:center;gap:5px;font:500 6.5px var(--sans);color:#E9E7EF;padding:3px 7px}
+.fila .c{width:7px;height:7px;border-radius:50%;border:1px solid #6E6A7A;flex:none}
+.fila .c.ok{background:#3FCF8E;border-color:#3FCF8E}
+.fila s{color:#7C7887}
+.pepi{width:22px;height:22px;border-radius:50%;background:var(--naranja);position:absolute}
+.celu{position:absolute;width:44px;height:84px;border-radius:9px;background:#17161C;border:1.5px solid #3A3843;overflow:hidden}
+.cuenta{position:absolute;display:grid;gap:5px}
+.cuenta div{font:800 15px/1 var(--sans);color:#F4F2EC;letter-spacing:-.03em}
+.cuenta small{display:block;font:500 5.5px var(--mono);color:#9C99A8;letter-spacing:.03em;text-transform:uppercase;margin-top:1px}
+
+/* Escena 4: riel */
+.riel{position:absolute;top:34px;left:0;display:flex;gap:8px}
+.tarj{width:92px;height:96px;border-radius:9px;background:#fff;border:1px solid #D8D5CC;padding:8px;flex:none}
+.tarj b{display:block;font:700 9px/1.05 var(--sans);letter-spacing:-.02em;margin:18px 0 4px}
+.tarj p{font:400 6px/1.35 var(--sans);color:#55535d}
+.tarj .ic{width:16px;height:16px;border-radius:5px;background:var(--violeta)}
+.tarj.foco{transform:translateY(-5px);box-shadow:0 10px 18px -10px rgba(91,61,245,.6);border-color:var(--violeta)}
+.mueve{animation:riel 5s cubic-bezier(.65,0,.35,1) infinite alternate}
+@keyframes riel{0%{transform:translateX(16px)}100%{transform:translateX(-330px)}}
+.titulo-s{position:absolute;left:12px;bottom:10px;font:800 26px/0.9 var(--sans);letter-spacing:-.045em}
+
+/* Escena 5: pila */
+.pila{position:absolute;left:50%;transform:translateX(-50%);width:72%;border-radius:10px;padding:9px 11px;color:#fff}
+.pila b{font:700 11px var(--sans);letter-spacing:-.02em}
+.pila p{font:400 6.5px var(--sans);opacity:.8}
+.pila .tag{display:inline-block;margin-top:5px;font:600 5.5px var(--mono);border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:2px 5px}
+
+/* Escena 6: palabra que se parte */
+.parte{position:absolute;top:50%;transform:translateY(-50%);font:800 50px/1 var(--sans);letter-spacing:-.05em;white-space:nowrap}
+.hueco{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-wrap:wrap;gap:3px;justify-content:center;width:118px}
+.hueco span{font:600 6.5px var(--mono);background:#fff;border:1px solid #CFCBC1;border-radius:99px;padding:3px 6px}
+.abrir-i{animation:izq 4s cubic-bezier(.65,0,.35,1) infinite alternate}
+.abrir-d{animation:der 4s cubic-bezier(.65,0,.35,1) infinite alternate}
+@keyframes izq{0%,15%{transform:translate(0,-50%)}85%,100%{transform:translate(-62px,-50%)}}
+@keyframes der{0%,15%{transform:translate(0,-50%)}85%,100%{transform:translate(62px,-50%)}}
+
+/* Escena 7: recorrido */
+.linea{position:absolute;left:40px;top:30px;width:2px;background:#D2CFC6;height:150px}
+.linea i{position:absolute;left:0;top:0;width:2px;background:var(--violeta)}
+.hito{position:absolute;left:34px;display:flex;gap:10px;align-items:baseline}
+.hito .pt{width:14px;height:14px;border-radius:50%;background:var(--papel);border:2px solid #C8C4BA;flex:none;transform:translateY(3px)}
+.hito .pt.on{background:var(--violeta);border-color:var(--violeta)}
+.hito b{font:800 14px var(--sans);letter-spacing:-.03em}
+.hito p{font:400 7px var(--sans);color:#55535d}
+.hito.apagado{opacity:.3}
+
+/* Escena 8: contacto */
+.f.vio{background:var(--violeta);border-color:var(--violeta)}
+.escribime{position:absolute;left:12px;top:40px;font:800 44px/0.9 var(--sans);letter-spacing:-.05em;color:#fff}
+.links{position:absolute;right:12px;top:42px;display:grid;gap:4px;width:118px}
+.links div{display:flex;justify-content:space-between;font:600 7px var(--sans);color:#fff;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:3px}
+.pie{position:absolute;left:10px;bottom:-14px;font:800 64px/1 var(--sans);letter-spacing:-.06em;color:#fff;opacity:.14}
+
+/* Vista CV */
+.cv{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cvbox{background:#fff;border:1px solid #D2CFC6;border-radius:12px;padding:12px;font-size:12px}
+
+/* Bloques finales */
+.bloques{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.bloque{background:#F3F2ED;border:1px solid #D2CFC6;border-radius:16px;padding:18px 20px}
+.bloque.osc{background:var(--tinta);color:#F4F2EC;border-color:var(--tinta)}
+.bloque.osc p,.bloque.osc li{color:#C9C6D3}
+.bloque h4{font-size:19px;letter-spacing:-.02em;margin-bottom:8px}
+.bloque p,.bloque li{font-size:13px;color:#3d3b44}
+.bloque ul{padding-left:16px;display:grid;gap:5px}
+.medidor{display:flex;gap:4px;margin:10px 0 6px}
+.medidor i{flex:1;height:8px;border-radius:4px;background:#3A3843}
+.medidor i.on{background:var(--violeta-claro)}
+.comparar{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.comparar td,.comparar th{text-align:left;padding:6px 6px;border-bottom:1px solid #D2CFC6;vertical-align:top}
+.comparar th{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#6b6873}
+</style>
+</head>
+<body>
+
+<header class="cab">
+  <div>
+    <div class="mono" style="color:var(--violeta);margin-bottom:10px">Boceto 3 · portafolio de Matías · con escenas que reaccionan al scroll</div>
+    <h1>Una página que se <em>mueve con tu mano</em>, como la de Gonzalo, pero contando tu historia.</h1>
+  </div>
+  <div>
+    <p>Cada escena de abajo es una parte de la página. Los tres cuadros muestran qué se ve <b>al llegar</b>, <b>a mitad de camino</b> y <b>al salir</b> mientras bajás con la rueda. Los cuadros que se mueven solos muestran el efecto.</p>
+    <div class="chips">
+      <span class="chip">8 escenas</span><span class="chip">~23 pantallas de alto</span><span class="chip v">1 momento estrella: Teire</span><span class="chip">vista rápida para reclutadores</span><span class="chip">ES / EN</span>
+    </div>
+  </div>
+</header>
+
+<section class="firma">
+  <div class="islas">
+    <span class="isla"><i></i>Matías · <b>Inicio</b></span>
+    <span class="isla ancha"><i></i>Teire · <b>700+ descargas</b></span>
+    <span class="isla"><i></i>Stack · <b>Backend</b></span>
+    <span class="isla ancha"><i></i><b>Escribime por WhatsApp →</b></span>
+  </div>
+  <div>
+    <div class="mono" style="color:var(--violeta-claro);margin-bottom:6px">El toque que nadie más tiene</div>
+    <h2>El menú de arriba es la isla de Teire: cambia sola en cada escena.</h2>
+    <p style="margin-top:8px">Gonzalo tiene una píldora fija con «Menú · Aa · Contacto». La tuya sería la isla de escritorio de Teire, con Pepi: dice en qué parte estás, muestra un dato al pasar por Teire y al final se convierte en el botón para escribirte. Así la página misma demuestra lo que hacés, y es lo que alguien le contaría a otro: <i>«es el portafolio donde la isla de su app te acompaña mientras bajás»</i>.</p>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="escena">
+  <div class="info">
+    <div class="num">ESCENA 1 · PORTADA</div>
+    <h3>Tu nombre sube en ola</h3>
+    <div class="siente">Lo que siente quien entra: <b>curiosidad</b>.</div>
+    <ul>
+      <li>Fondo claro con la grilla de puntos que ya tenés.</li>
+      <li>«Matías D'Agostino» gigante entra letra por letra desde abajo, como la ola de Gonzalo.</li>
+      <li>Al bajar, un panel negro se abre desde el centro y tapa todo: entrás a la página.</li>
+    </ul>
+    <div class="tec"><b>Cómo:</b> cada letra es un span con su número (--i) y su demora. La sección mide 2,5 pantallas y la escena queda pegada (sticky); el avance del scroll abre el panel con clip-path.</div>
+    <span class="alto">2,5 pantallas</span>
+  </div>
+  <div class="tira">
+    <div class="cuadro"><div class="rotulo"><span>Al llegar</span><span>en movimiento</span></div>
+      <div class="f puntos"><div class="logo">Matías D'Agostino</div><div class="nav"><span class="p"><i></i>Menú</span><span class="aa">Aa</span><span class="p">Contacto →</span></div>
+        <div class="nombre ola" style="overflow:hidden"><span>M</span><span>a</span><span>t</span><span>í</span><span>a</span><span>s</span></div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Mitad</span><span>quieto</span></div>
+      <div class="f puntos"><div class="logo">Matías D'Agostino</div><div class="nav"><span class="p"><i></i>Matías · <b>Inicio</b></span><span class="aa">Aa</span></div>
+        <div class="sub" style="top:34px">Paraná · Entre Ríos · <span style="color:var(--violeta)">● Disponible para trabajar</span></div>
+        <div class="nombre" style="bottom:46px;font-size:40px">Matías</div><div class="nombre" style="bottom:14px;font-size:30px">D'Agostino</div>
+        <div class="btns"><span class="b v">Ver Teire</span><span class="b">Vista rápida</span></div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Al salir</span><span>en movimiento</span></div>
+      <div class="f puntos"><div class="nombre" style="bottom:46px;font-size:40px">Matías</div><div class="nombre" style="bottom:14px;font-size:30px">D'Agostino</div>
+        <div class="panel abre" style="inset:0;border-radius:0"></div><div class="nav"><span class="p"><i></i>Matías · <b>Inicio</b></span></div></div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="escena">
+  <div class="info">
+    <div class="num">ESCENA 2 · LO QUE HACÉS</div>
+    <h3>Una frase que se prende palabra por palabra</h3>
+    <div class="siente">Lo que siente: <b>reconocimiento</b> («este pibe sabe lo que hace»).</div>
+    <ul>
+      <li>Fondo negro. La frase está apagada y se enciende a medida que bajás.</li>
+      <li>Tres palabras en violeta y cursiva marcan la idea: completo, publicado, gente de verdad.</li>
+    </ul>
+    <div class="tec"><b>Cómo:</b> la escena queda pegada 2 pantallas; cada palabra se prende cuando el avance pasa su turno. Igual que «No vendo solo un video…» de Gonzalo.</div>
+    <span class="alto">2 pantallas</span>
+  </div>
+  <div class="tira">
+    <div class="cuadro"><div class="rotulo"><span>Al llegar</span><span>quieto</span></div>
+      <div class="f osc"><div class="nav"><span class="p"><i></i>Matías · <b>Qué hago</b></span></div><div class="mani"><div><w class="on">Programo</w> <w class="on">el</w> <w>sistema</w> <w><em>completo</em>,</w> <w>lo</w> <w><em>publico</em></w> <w>y</w> <w>lo</w> <w>usa</w> <w><em>gente</em></w> <w><em>de verdad</em>.</w></div></div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Mitad</span><span>en movimiento</span></div>
+      <div class="f osc"><div class="nav"><span class="p"><i></i>Matías · <b>Qué hago</b></span></div><div class="mani vivo"><div><w>Programo</w> <w style="animation-delay:.3s">el</w> <w style="animation-delay:.6s">sistema</w> <w style="animation-delay:.9s"><em>completo</em>,</w> <w style="animation-delay:1.2s">lo</w> <w style="animation-delay:1.5s"><em>publico</em></w> <w style="animation-delay:1.8s">y</w> <w style="animation-delay:2.1s">lo</w> <w style="animation-delay:2.4s">usa</w> <w style="animation-delay:2.7s"><em>gente</em></w> <w style="animation-delay:3s"><em>de verdad</em>.</w></div></div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Al salir</span><span>quieto</span></div>
+      <div class="f osc"><div class="nav"><span class="p"><i></i>Matías · <b>Qué hago</b></span></div><div class="mani"><div><w class="on">Programo el sistema</w> <w class="on"><em>completo</em>, lo</w> <w class="on"><em>publico</em> y lo usa</w> <w class="on"><em>gente de verdad</em>.</w></div></div>
+        <div class="sub" style="bottom:10px;left:50%;transform:translateX(-50%);color:#9C99A8;white-space:nowrap">Técnico en Programación · UTN · creador de Teire</div></div></div>
+  </div>
+</section>
+
+<!-- 3 PICO -->
+<section class="escena pico">
+  <div class="info">
+    <div class="num">ESCENA 3 · EL MOMENTO ESTRELLA</div>
+    <h3>Teire se arma delante tuyo</h3>
+    <div class="siente">Lo que siente: <b>asombro</b>. Es lo que se acuerdan al irse, así que se lleva el mayor espacio y lo mejor del material.</div>
+    <ul>
+      <li>«TEIRE» ocupa toda la pantalla y se achica mientras sube la ventana de la app.</li>
+      <li>Adentro, la app <b>funciona con el scroll</b>: se tilda una tarea, llega un mensaje del chat, aparece el celu y se sincroniza.</li>
+      <li>Al costado cuentan los números reales: 700+ descargas, 79 versiones en 4 semanas, 4 sistemas, 0 publicidad.</li>
+      <li>Usa tu video real de la isla (isla-en-accion.webm) en vez de dibujos.</li>
+    </ul>
+    <div class="tec"><b>Cómo:</b> escena pegada 6 pantallas, la más larga. La ventana es HTML de verdad con datos de ejemplo (no una foto). El video avanza cuadro a cuadro con la rueda, como en scroll-craft.</div>
+    <span class="alto">6 pantallas</span>
+  </div>
+  <div class="tira">
+    <div class="cuadro"><div class="rotulo"><span>Al llegar</span><span>quieto</span></div>
+      <div class="f osc"><div class="nav"><span class="p"><i></i>Teire · <b>mi proyecto</b></span></div><div class="gigante">TEIRE</div>
+        <div class="sub" style="left:12px;bottom:10px;color:#9C99A8">Una app gratis para organizar tu día y compartirlo con tu gente.</div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Mitad</span><span>quieto</span></div>
+      <div class="f osc"><div class="nav"><span class="p"><i></i>Teire · <b>700+ descargas</b></span></div>
+        <div class="gigante" style="font-size:54px;top:28%;opacity:.25">TEIRE</div>
+        <div class="ventana" style="left:14%;right:14%;top:36%;bottom:-10%"><div class="tb"><i></i><i></i><i></i></div>
+          <div class="pepi" style="left:9px;top:18px"></div>
+          <div style="position:absolute;left:40px;top:16px;right:8px">
+            <div class="fila" style="font-weight:700;color:#fff">Hoy · 3 cosas</div>
+            <div class="fila"><span class="c ok"></span><s>Mandar el informe</s></div>
+            <div class="fila"><span class="c ok"></span><s>Llamar a Mateo</s></div>
+            <div class="fila"><span class="c"></span>Fotos del viaje</div>
+          </div></div>
+        <div class="flecha" style="right:8px;top:44%">← se tilda sola al bajar</div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Al salir</span><span>quieto</span></div>
+      <div class="f osc"><div class="nav"><span class="p"><i></i>Teire · <b>79 versiones</b></span></div>
+        <div class="ventana" style="left:8px;width:52%;top:30px;bottom:10px"><div class="tb"><i></i><i></i><i></i></div>
+          <div class="fila" style="font-weight:700;color:#fff">Chat · Familia</div>
+          <div class="fila"><span style="background:#2B2A33;border-radius:6px;padding:3px 5px">¿Quién compra el pan?</span></div>
+          <div class="fila" style="justify-content:flex-end"><span style="background:var(--violeta);border-radius:6px;padding:3px 5px">Yo, ya lo anoté ✓</span></div></div>
+        <div class="celu" style="left:57%;top:40px"><div class="fila" style="font-size:5px;padding:9px 4px 2px">Hoy</div><div class="fila" style="font-size:5px;padding:2px 4px"><span class="c ok" style="width:5px;height:5px"></span>Pan</div></div>
+        <div class="cuenta" style="right:10px;top:34px"><div>700+<small>descargas</small></div><div>79<small>versiones / 4 sem.</small></div><div>4<small>sistemas</small></div><div>0<small>publicidad</small></div></div></div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="escena">
+  <div class="info">
+    <div class="num">ESCENA 4 · LO QUE CONSTRUÍ EN TEIRE</div>
+    <h3>Las 6 piezas pasan de costado</h3>
+    <div class="siente">Lo que siente: <b>confianza</b> (no es una app de juguete).</div>
+    <ul>
+      <li>Bajás y las tarjetas se mueven hacia el costado, una por una.</li>
+      <li>Multiplataforma, tiempo real, sin internet, privacidad, IA, entrega continua.</li>
+      <li>La tarjeta del medio se levanta y muestra un detalle técnico corto.</li>
+    </ul>
+    <div class="tec"><b>Cómo:</b> escena pegada 3 pantallas; el scroll vertical mueve el riel en horizontal (translateX según el avance).</div>
+    <span class="alto">3 pantallas</span>
+  </div>
+  <div class="tira">
+    <div class="cuadro" style="grid-column:span 2"><div class="rotulo"><span>Todo el recorrido</span><span>en movimiento</span></div>
+      <div class="f puntos" style="aspect-ratio:32/10"><div class="nav"><span class="p"><i></i>Teire · <b>cómo está hecha</b></span></div>
+        <div class="riel mueve">
+          <div class="tarj"><div class="ic"></div><b>Multiplataforma</b><p>Windows, Linux, Android e iPhone, con isla de escritorio.</p></div>
+          <div class="tarj foco"><div class="ic"></div><b>Tiempo real</b><p>Listas, chat y espacios que se ven al instante.</p></div>
+          <div class="tarj"><div class="ic"></div><b>Sin internet</b><p>Anda offline y sincroniza al volver.</p></div>
+          <div class="tarj"><div class="ic"></div><b>Privacidad</b><p>Notas con PIN cifradas, sin analíticas.</p></div>
+          <div class="tarj"><div class="ic"></div><b>Asistente IA</b><p>Teire IA por voz o texto.</p></div>
+          <div class="tarj"><div class="ic"></div><b>Entrega continua</b><p>Se actualiza sola en cada equipo.</p></div>
+        </div>
+        <div class="titulo-s" style="font-size:18px;opacity:.12;bottom:6px">LO QUE CONSTRUÍ</div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>En el celu</span><span>quieto</span></div>
+      <div class="f puntos" style="display:flex;justify-content:center;align-items:center"><div style="width:34%;height:92%;background:#fff;border-radius:12px;border:1px solid #CFCBC1;padding:10px 7px;display:grid;gap:5px;align-content:start">
+        <div class="tarj" style="width:auto;height:auto"><div class="ic"></div><b style="margin-top:6px">Tiempo real</b><p>Una tarjeta por vez, deslizando.</p></div>
+        <div style="font:600 6px var(--mono);color:#6b6873;text-align:center">2 / 6</div></div></div></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="escena">
+  <div class="info">
+    <div class="num">ESCENA 5 · MÁS PROYECTOS</div>
+    <h3>Las tarjetas se apilan</h3>
+    <div class="siente">Lo que siente: <b>«hace más cosas»</b>.</div>
+    <ul>
+      <li>Cada proyecto llega desde abajo y se apoya encima del anterior, que se achica un poco.</li>
+      <li>Lo que repiten los mejores portafolios: 3 o 4 proyectos, no uno solo.</li>
+      <li>Candidatos: un juego de Roblox publicado, un proyecto de la UTN y uno de Java/Spring o Python/FastAPI. Vos elegís cuáles.</li>
+    </ul>
+    <div class="tec"><b>Cómo:</b> tarjetas sticky con top escalonado; la de atrás se achica según el avance (scale 1 → 0,92).</div>
+    <span class="alto">3 pantallas</span>
+  </div>
+  <div class="tira">
+    <div class="cuadro"><div class="rotulo"><span>Al llegar</span><span>quieto</span></div>
+      <div class="f"><div class="nav"><span class="p"><i></i>Proyectos · <b>1 de 3</b></span></div>
+        <div class="pila" style="top:42px;height:100px;background:#1E1D24"><b>[Proyecto 2]</b><p>Qué es y qué problema resuelve, en una línea.</p><span class="tag">JAVA · SPRING</span></div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Mitad</span><span>quieto</span></div>
+      <div class="f"><div class="nav"><span class="p"><i></i>Proyectos · <b>2 de 3</b></span></div>
+        <div class="pila" style="top:30px;height:100px;background:#1E1D24;transform:translateX(-50%) scale(.92);opacity:.7"><b>[Proyecto 2]</b></div>
+        <div class="pila" style="top:48px;height:100px;background:var(--violeta)"><b>[Proyecto 3]</b><p>Por ejemplo, un juego de Roblox con jugadores reales.</p><span class="tag">LUAU · ROBLOX</span></div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Al salir</span><span>quieto</span></div>
+      <div class="f"><div class="nav"><span class="p"><i></i>Proyectos · <b>3 de 3</b></span></div>
+        <div class="pila" style="top:22px;height:100px;background:#1E1D24;transform:translateX(-50%) scale(.84);opacity:.5"></div>
+        <div class="pila" style="top:36px;height:100px;background:var(--violeta);transform:translateX(-50%) scale(.92);opacity:.75"></div>
+        <div class="pila" style="top:54px;height:100px;background:#2D6B4F"><b>[Proyecto 4]</b><p>Python · FastAPI · análisis de datos.</p><span class="tag">PYTHON · FASTAPI</span></div></div></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="escena">
+  <div class="info">
+    <div class="num">ESCENA 6 · STACK</div>
+    <h3>La palabra se parte y adentro están tus herramientas</h3>
+    <div class="siente">Lo que siente: <b>sorpresa</b> chica (respiro después de los proyectos).</div>
+    <ul>
+      <li>«BACK END» llena la pantalla; al bajar se separa en dos y en el hueco aparecen Java, Spring, Python…</li>
+      <li>Después lo mismo con FRONT END y HERRAMIENTAS.</li>
+      <li>Sacado del «TARI · FAS» de las tarifas de Gonzalo.</li>
+    </ul>
+    <div class="tec"><b>Cómo:</b> las dos mitades se corren con translateX según el avance; los chips entran con una pequeña demora entre uno y otro.</div>
+    <span class="alto">3 pantallas</span>
+  </div>
+  <div class="tira">
+    <div class="cuadro"><div class="rotulo"><span>Al llegar</span><span>quieto</span></div>
+      <div class="f"><div class="nav"><span class="p"><i></i>Stack · <b>Backend</b></span></div><div class="parte" style="left:50%;transform:translate(-50%,-50%)">BACKEND</div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Mitad</span><span>en movimiento</span></div>
+      <div class="f"><div class="nav"><span class="p"><i></i>Stack · <b>Backend</b></span></div>
+        <div class="hueco"><span>Java</span><span>Spring</span><span>Python</span><span>FastAPI</span><span>Node.js</span><span>MySQL</span><span>MongoDB</span><span>R</span></div>
+        <div class="parte abrir-i" style="right:50%">BACK</div><div class="parte abrir-d" style="left:50%">END</div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Al salir</span><span>quieto</span></div>
+      <div class="f osc"><div class="nav"><span class="p"><i></i>Stack · <b>Frontend</b></span></div><div class="parte" style="left:50%;transform:translate(-50%,-50%);color:#F4F2EC">FRONTEND</div>
+        <div class="sub" style="bottom:10px;left:12px;color:#9C99A8">Sigue: Herramientas (Linux, Git, Bash, Jira, Scrum)</div></div></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="escena">
+  <div class="info">
+    <div class="num">ESCENA 7 · RECORRIDO</div>
+    <h3>Una línea que se dibuja con tu historia</h3>
+    <div class="siente">Lo que siente: <b>cercanía</b> (quién sos, en 5 segundos).</div>
+    <ul>
+      <li>Una línea violeta baja al ritmo del scroll y va prendiendo cada etapa.</li>
+      <li>UTN → primera versión de Teire → 79 versiones → hoy: disponible para empleo y freelance.</li>
+      <li>Al lado, una foto tuya (si querés) que se aclara de gris a color.</li>
+    </ul>
+    <div class="tec"><b>Cómo:</b> la altura de la línea es el avance de la sección; cada hito se prende cuando la línea lo alcanza. CSS puro con animation-timeline: view().</div>
+    <span class="alto">2 pantallas</span>
+  </div>
+  <div class="tira">
+    <div class="cuadro"><div class="rotulo"><span>Al llegar</span><span>quieto</span></div>
+      <div class="f"><div class="nav"><span class="p"><i></i>Matías · <b>Recorrido</b></span></div><div class="linea"><i style="height:30px"></i></div>
+        <div class="hito" style="top:30px"><span class="pt on"></span><div><b>UTN</b><p>Técnico Universitario en Programación</p></div></div>
+        <div class="hito apagado" style="top:78px"><span class="pt"></span><div><b>Teire 1.0</b><p>La primera versión publicada</p></div></div>
+        <div class="hito apagado" style="top:126px"><span class="pt"></span><div><b>Hoy</b></div></div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Mitad</span><span>quieto</span></div>
+      <div class="f"><div class="nav"><span class="p"><i></i>Matías · <b>Recorrido</b></span></div><div class="linea"><i style="height:90px"></i></div>
+        <div class="hito" style="top:30px"><span class="pt on"></span><div><b>UTN</b><p>Técnico Universitario en Programación</p></div></div>
+        <div class="hito" style="top:78px"><span class="pt on"></span><div><b>Teire 1.0</b><p>Del servidor al instalador, solo</p></div></div>
+        <div class="hito apagado" style="top:126px"><span class="pt"></span><div><b>Hoy</b></div></div>
+        <div style="position:absolute;right:14px;top:34px;width:70px;height:96px;border-radius:8px;background:linear-gradient(160deg,#BDB9AF,#8E8A80)"></div><div class="flecha" style="right:16px;top:134px">tu foto acá</div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Al salir</span><span>quieto</span></div>
+      <div class="f"><div class="nav"><span class="p"><i></i>Matías · <b>Recorrido</b></span></div><div class="linea"><i style="height:150px"></i></div>
+        <div class="hito" style="top:30px"><span class="pt on"></span><div><b>UTN</b></div></div>
+        <div class="hito" style="top:78px"><span class="pt on"></span><div><b>Teire</b><p>700+ descargas · 4 sistemas</p></div></div>
+        <div class="hito" style="top:126px"><span class="pt on"></span><div><b>Hoy</b><p>Disponible: empleo, freelance, colaboraciones</p></div></div></div></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="escena">
+  <div class="info">
+    <div class="num">ESCENA 8 · CIERRE</div>
+    <h3>Todo se vuelve violeta y la isla te invita a escribir</h3>
+    <div class="siente">Lo que siente: <b>decisión</b>. La página termina en un lugar, no se apaga en un pie.</div>
+    <ul>
+      <li>El fondo pasa de claro a violeta mientras bajás.</li>
+      <li>«Escribime.» gigante, con email, WhatsApp, LinkedIn y GitHub. Un solo botón principal.</li>
+      <li>La isla de arriba se convierte en «Escribime por WhatsApp →».</li>
+      <li>Tu nombre enorme y cortado abajo de todo, como la «G» del cierre de Gonzalo.</li>
+    </ul>
+    <div class="tec"><b>Cómo:</b> el color de fondo se interpola con el avance; el formulario que ya tenés queda igual por dentro.</div>
+    <span class="alto">1,5 pantallas</span>
+  </div>
+  <div class="tira">
+    <div class="cuadro"><div class="rotulo"><span>Al llegar</span><span>quieto</span></div>
+      <div class="f" style="background:linear-gradient(180deg,var(--papel) 30%,#9F8FFA)"><div class="nav"><span class="p"><i></i>Matías · <b>Contacto</b></span></div><div class="escribime" style="color:var(--tinta);opacity:.5">Escri…</div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Mitad</span><span>quieto</span></div>
+      <div class="f vio"><div class="nav"><span class="p" style="background:#fff;color:var(--violeta)"><i></i><b style="color:var(--violeta)">Escribime por WhatsApp →</b></span></div>
+        <div class="escribime">Escri-<br>bime.</div>
+        <div class="links"><div><span>Email</span><span>↗</span></div><div><span>WhatsApp</span><span>↗</span></div><div><span>LinkedIn</span><span>↗</span></div><div><span>GitHub</span><span>↗</span></div></div></div></div>
+    <div class="cuadro"><div class="rotulo"><span>Al salir (fin)</span><span>quieto</span></div>
+      <div class="f vio"><div class="nav"><span class="p" style="background:#fff;color:var(--violeta)"><i></i><b style="color:var(--violeta)">Escribime por WhatsApp →</b></span></div>
+        <div class="sub" style="top:44px;color:#fff;font-size:9px;font-weight:700">¿Tenés un proyecto o un puesto?<br>Respondo en el día.</div>
+        <div class="sub" style="top:74px;color:#E3DDFF">codewtato@gmail.com · Paraná, Entre Ríos</div>
+        <div class="pie">Matías D'Ag</div></div></div>
+  </div>
+</section>
+
+<!-- Vista rápida -->
+<section class="escena">
+  <div class="info">
+    <div class="num">EXTRA · BOTÓN «Aa»</div>
+    <h3>Vista rápida para reclutadores</h3>
+    <div class="siente">Gonzalo tiene una «vista fácil» sin animaciones. La tuya sería un CV de una pantalla.</div>
+    <ul>
+      <li>Para quien está apurado, en un celu viejo o tiene apagado el movimiento.</li>
+      <li>Se recuerda la elección y se puede compartir con ?vista=rapida.</li>
+      <li>También sirve para que Google lea todo bien.</li>
+    </ul>
+  </div>
+  <div class="cv">
+    <div class="cvbox"><div class="mono" style="color:var(--violeta)">Vista rápida</div><b style="font-size:20px;letter-spacing:-.02em">Matías D'Agostino</b><br>Desarrollador full-stack · Paraná, Argentina<br><span style="color:var(--violeta)">● Disponible: empleo, freelance, colaboraciones</span>
+      <div style="display:flex;gap:6px;margin-top:10px"><span class="chip v">WhatsApp</span><span class="chip">Email</span><span class="chip">Descargar CV</span></div></div>
+    <div class="cvbox"><b>Teire</b> · app propia, 700+ descargas, 4 sistemas<br><b>Stack</b> · Java, Spring, Python, FastAPI, TypeScript, React<br><b>Estudios</b> · Técnico Universitario en Programación, UTN<br><b>Proyectos</b> · 3 más, en lista con su enlace<br><span style="color:#6b6873">Sin animaciones. Cambiar a la vista completa ↗</span></div>
+  </div>
+</section>
+
+<div class="bloques">
+  <div class="bloque osc">
+    <h4>¿Qué tan pro puede quedar?</h4>
+    <div class="medidor"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <p>Al nivel de la de Gonzalo, sí. Lo medí por dentro: no usa librerías raras. Son escenas largas con una pantalla pegada adentro, un poco de JavaScript que calcula el avance y mucho cuidado en los detalles. Eso lo puedo hacer.</p>
+    <p style="margin-top:8px">Lo que falta para el último punto depende de vos: <b>material real</b>. Una foto tuya con buena luz y grabaciones de Teire en uso pesan más que cualquier efecto.</p>
+  </div>
+  <div class="bloque">
+    <h4>Cómo se hace</h4>
+    <ul>
+      <li>Sitio estático en Cloudflare Pages, como el de Gonzalo (rápido y gratis).</li>
+      <li>Escenas largas con una pantalla «pegada» y el avance del scroll en una variable.</li>
+      <li>CSS con animación por scroll: desde octubre de 2026 anda en Chrome, Safari y Firefox.</li>
+      <li>El skill <b>scroll-craft</b> como guía y su revisión automática (contraste, scroll que no hace nada, celu).</li>
+      <li>Si el sistema pide menos movimiento, todo queda quieto y legible.</li>
+    </ul>
+  </div>
+  <div class="bloque">
+    <h4>Lo que necesito de vos</h4>
+    <ul>
+      <li>¿Te gusta este recorrido de 8 escenas o cambiás alguna?</li>
+      <li>Una foto tuya (mejor con fondo liso) para el recorrido o la portada.</li>
+      <li>3 proyectos más para la escena 5, con enlace.</li>
+      <li>Grabaciones cortas de Teire: lista, chat, celu sincronizando.</li>
+      <li>¿Claro con violeta, como ahora, o la portada oscura como el boceto anterior?</li>
+    </ul>
+  </div>
+</div>
+
+<div class="bloque" style="margin-top:18px">
+  <h4>Gonzalo, tu sitio de hoy y este boceto</h4>
+  <table class="comparar">
+    <tr><th></th><th>Gonzalo Pino</th><th>Tu sitio hoy</th><th>Este boceto</th></tr>
+    <tr><td><b>Alto</b></td><td>~44 pantallas, 12 escenas</td><td>~5,5 pantallas</td><td>~23 pantallas, 8 escenas</td></tr>
+    <tr><td><b>Reacción al scroll</b></td><td>Pantallas pegadas que cambian, letras en ola, paneles que se abren</td><td>Cargador y aparición simple</td><td>Lo mismo que Gonzalo + la app que funciona con el scroll</td></tr>
+    <tr><td><b>Menú</b></td><td>Píldora fija: Menú · Aa · Contacto</td><td>Barra clásica</td><td>La isla de Teire, que cambia en cada escena</td></tr>
+    <tr><td><b>Para el apurado</b></td><td>«Vista fácil»</td><td>No</td><td>«Vista rápida» tipo CV</td></tr>
+    <tr><td><b>Letra</b></td><td>Archivo + Plex Mono + Instrument Serif</td><td>Familjen Grotesk</td><td>Familjen Grotesk + una mono para rótulos (2 familias)</td></tr>
+  </table>
+</div>
+
+</body>
+</html>
