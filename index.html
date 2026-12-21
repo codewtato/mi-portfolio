@@ -126,7 +126,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
 .vista-link:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
 .ini-abajo{--s:clamp(0,calc((var(--p) - .18)/.5),1);transform:translateY(calc(var(--s)*-10svh)) scale(calc(1 - var(--s)*.08));transform-origin:left bottom;opacity:calc(1 - var(--s)*1.3)}
 .nombre{margin:0;font-weight:700;font-size:clamp(58px,15.8vw,250px);line-height:.84;letter-spacing:-.06em}
-.nombre .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.nombre .ln{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.14em}
 .nombre .l{display:inline-block;transform:translateY(108%);animation:ola 1.1s var(--salida) forwards;animation-delay:calc(.15s + var(--i)*45ms)}
 @keyframes ola{to{transform:none}}
 .ini-fila{display:flex;justify-content:space-between;align-items:center;gap:16px 32px;flex-wrap:wrap;margin-top:clamp(26px,4.5svh,44px)}
@@ -268,17 +268,52 @@ i.s{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.
 .r-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 var(--margen)}
 .r-cab h2{margin:0;font-weight:700;font-size:clamp(40px,6.6vw,108px);line-height:.88;letter-spacing:-.055em;max-width:11ch}
 .r-cab p{margin:0;color:var(--suave);max-width:30ch}
-.riel{display:flex;gap:clamp(12px,1.6vw,22px);padding:0 var(--margen);width:max-content;transform:translate3d(calc(var(--p)*var(--dist,0)*-1px),0,0);will-change:transform}
-.tarj{width:clamp(250px,26vw,370px);min-height:clamp(250px,40svh,380px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:clamp(18px,2vw,28px);border-radius:22px;background:rgba(23,21,30,.86);border:1px solid var(--borde);transition:border-color .3s,transform .4s var(--salida)}
-.tarj:hover{border-color:rgba(255,181,71,.6);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px)}
-.tarj .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(255,122,69,.16);color:var(--violeta-t)}
-.tarj .ic svg{width:22px;height:22px}
-.tarj h3{margin:0 0 8px;font-weight:700;font-size:clamp(22px,2.1vw,30px);letter-spacing:-.035em;line-height:1}
+.riel{display:flex;gap:clamp(12px,1.6vw,22px);padding:0 var(--margen);width:max-content;transform:translate3d(calc(clamp(0,(var(--p) - .06)/.9,1)*var(--dist,0)*-1px),0,0);will-change:transform}
+.tarj{width:clamp(290px,29vw,410px);display:flex;flex-direction:column;gap:18px;padding:12px 12px clamp(18px,2vw,24px);border-radius:24px;background:rgba(27,24,21,.82);border:1px solid var(--borde);transition:border-color .3s,transform .4s var(--salida)}
+.tarj:hover{border-color:rgba(255,181,71,.55);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px)}
+.tarj>div:last-child{padding:0 10px}
+.tarj .num{display:block;font:500 12px var(--mono);color:var(--violeta-t);margin-bottom:10px}
+.tarj h3{margin:0 0 8px;font-weight:700;font-size:clamp(22px,2vw,28px);letter-spacing:-.035em;line-height:1.02}
 .tarj p{margin:0;color:var(--suave);font-size:15px;line-height:1.45}
-.tarj.ficha{background:linear-gradient(150deg,#FF8A4C,#FF5E3A);border-color:transparent;color:#1A120A}
-.tarj.ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px}
-.tarj.ficha dt{color:rgba(26,18,10,.7)}
-.tarj.ficha dd{margin:0;font-weight:600}
+/* la mini pantalla de cada tarjeta */
+.vis{position:relative;height:clamp(150px,22svh,190px);border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,rgba(255,122,69,.16),transparent 60%),#15120F;border:1px solid rgba(255,255,255,.06);font-size:12px;font-weight:600}
+.vis .nota{position:absolute;padding:7px 9px;border-radius:9px;background:#2A2520;border:1px solid #3A332C;white-space:nowrap}
+.vis .nota.a{left:9%;top:16%;rotate:-3deg}.vis .nota.b{right:10%;top:40%;rotate:2deg;background:#3A2A1F;border-color:rgba(255,122,69,.5)}.vis .nota.c{left:18%;bottom:12%;rotate:1deg}
+.vis svg.fl{position:absolute;inset:0;width:100%;height:100%}
+.vis svg.fl path{fill:none;stroke:rgba(255,181,71,.6);stroke-width:1.4;stroke-dasharray:4 5;animation:hormiga 1.3s linear infinite}
+@keyframes hormiga{to{stroke-dashoffset:-18}}
+.vis .cur{position:absolute;display:flex;align-items:flex-start;animation:pasea 7s ease-in-out infinite}
+.vis .cur svg{width:13px;height:13px;fill:var(--c);stroke:#0B0A09}
+.vis .cur em{font:700 9.5px var(--f);font-style:normal;color:#14110D;background:var(--c);padding:2px 5px;border-radius:5px;margin:9px 0 0 -2px}
+@keyframes pasea{50%{transform:translate(26px,-14px)}}
+.vis .lista{position:absolute;inset:14px;display:flex;flex-direction:column;gap:7px}
+.vis .ag{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;background:#221E1A}
+.vis .ag i{width:18px;height:18px;border-radius:50%;background:var(--c);display:grid;place-items:center;font:800 9px var(--f);font-style:normal;color:#14110D}
+.vis .ag small{margin-left:auto;font:500 10px var(--mono);color:var(--verde)}
+.vis .kb{position:absolute;inset:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vis .kb>div{background:#1E1A17;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:5px}
+.vis .kb b{font:500 9px var(--mono);color:var(--tenue);text-transform:uppercase;letter-spacing:.05em}
+.vis .kb span{height:22px;border-radius:6px;background:#2C2621;border-left:3px solid var(--c)}
+.vis .kb span.ok{height:auto;padding:4px 6px;border-left-color:var(--verde);font:500 9.5px var(--mono);color:var(--verde)}
+.vis .perm{position:absolute;inset:14px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.vis .fila{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;background:#221E1A}
+.vis .tog{margin-left:auto;width:34px;height:20px;border-radius:999px;background:#3A332C;position:relative}
+.vis .tog::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#8A8075;transition:transform .3s}
+.vis .tog.si{background:var(--verde)}.vis .tog.si::after{transform:translateX(14px);background:#fff}
+.vis .so{position:absolute;inset:14px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vis .so span{display:grid;place-items:center;border-radius:11px;background:#221E1A;font-size:13px}
+.vis .so span:nth-child(odd){background:#2A221C}
+.vis .vers{position:absolute;inset:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font:500 12px var(--mono)}
+.vis .vers span{display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:#1E1A17;color:var(--tenue)}
+.vis .vers span:last-child{background:rgba(255,122,69,.18);color:var(--tinta);box-shadow:inset 0 0 0 1px rgba(255,122,69,.5)}
+.vis .vers em{font-style:normal;color:var(--verde)}
+/* la ficha: una columna de datos, sin caja */
+.tarj.ficha{background:none;border:0;border-radius:0;padding:6px 6px 0 0;justify-content:flex-start;gap:0}
+.tarj.ficha:hover{transform:none}
+.tarj.ficha .mono{color:var(--violeta-t);margin-bottom:14px}
+.tarj.ficha dl{margin:0;display:block;border-top:1px solid rgba(243,237,228,.16)}
+.tarj.ficha dt{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);padding-top:14px}
+.tarj.ficha dd{margin:4px 0 0;padding-bottom:14px;border-bottom:1px solid rgba(243,237,228,.16);font-weight:600;font-size:clamp(17px,1.5vw,21px);letter-spacing:-.02em;line-height:1.25}
 .r-barra{margin:0 var(--margen);height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
 .r-barra i{display:block;height:100%;width:calc(var(--p)*100%);background:var(--violeta-t)}
 
@@ -394,7 +429,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
 
 /* ---------- 8 · contacto ---------- */
 .puente .pantalla{background:radial-gradient(60% 70% at 85% 40%,rgba(255,107,74,calc(clamp(0,var(--p)*1.4,1)*.35)),transparent 70%),var(--noche);display:flex;align-items:center;padding:0 var(--margen)}
-.gigante{margin:0;font-weight:700;padding-bottom:.08em;background:linear-gradient(95deg,#F3EDE4 10%,#FFB547 45%,#FF6B4A 70%,#8B6CFF);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(70px,17vw,290px);line-height:.82;letter-spacing:-.065em;transform:scale(calc(.7 + clamp(0,var(--p)*1.4,1)*.3));transform-origin:left center;opacity:calc(.25 + clamp(0,var(--p)*1.4,1)*.75)}
+.gigante{margin:0;font-weight:700;padding:.1em .04em .22em;line-height:.9;background:linear-gradient(95deg,#F3EDE4 10%,#FFB547 45%,#FF6B4A 70%,#8B6CFF);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(70px,17vw,290px);line-height:.82;letter-spacing:-.065em;transform:scale(calc(.7 + clamp(0,var(--p)*1.4,1)*.3));transform-origin:left center;opacity:calc(.25 + clamp(0,var(--p)*1.4,1)*.75)}
 .contacto{background:radial-gradient(50% 60% at 90% 0%,rgba(255,107,74,.22),transparent 70%),var(--noche-2);color:var(--tinta)}
 .c-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(20px,3vw,40px);padding:clamp(40px,7svh,90px) var(--margen)}
 .c-intro{grid-column:1/-1;margin:0;font-size:clamp(22px,2.8vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.08;max-width:24ch}
@@ -611,12 +646,21 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
             <dt data-t="fk4">Mi rol</dt><dd data-t="fv4">Diseño, desarrollo y publicación, yo solo</dd>
           </dl>
         </article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></svg></span><div><h3 data-t="ft1h"></h3><p data-t="ft1p"></p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M2 12v3M22 12v3"/></svg></span><div><h3 data-t="ft2h"></h3><p data-t="ft2p"></p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="6" rx="1.5"/></svg></span><div><h3 data-t="ft3h"></h3><p data-t="ft3p"></p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><h3 data-t="ft4h"></h3><p data-t="ft4p"></p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="12" rx="1.5"/><path d="M6 18h7"/></svg></span><div><h3 data-t="ft5h"></h3><p data-t="ft5p"></p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><div><h3 data-t="ft6h"></h3><p data-t="ft6p"></p></div></article>
+        <article class="tarj"><div class="vis" aria-hidden="true"><svg class="fl" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 28 C 60 20, 70 30, 74 44"/><path d="M72 58 C 66 76, 50 80, 38 80"/></svg>
+  <span class="nota a" data-t="vis_n1">Ideas</span><span class="nota b" data-t="vis_n2">Diseño nuevo</span><span class="nota c" data-t="vis_n3">Tareas</span>
+  <span class="cur" style="--c:#FF9A5C;left:44%;top:16%"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><em>Claude Code</em></span><span class="cur" style="--c:#5FD4A0;left:58%;top:70%;animation-delay:-3s"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><em>tato</em></span></div><div><span class="num">01</span><h3 data-t="ft1h"></h3><p data-t="ft1p"></p></div></article>
+        <article class="tarj"><div class="vis" aria-hidden="true"><div class="lista">
+  <span class="ag"><i style="--c:#FF9A5C">C</i>Claude Code<small data-t="vis_vivo">● en vivo</small></span><span class="ag"><i style="--c:#A592FF">X</i>Codex<small data-t="vis_vivo">● en vivo</small></span>
+  <span class="ag"><i style="--c:#4FA3FF">G</i>Gemini</span><span class="ag"><i style="--c:#E1E1E1">⌘</i>Cursor</span></div></div><div><span class="num">02</span><h3 data-t="ft2h"></h3><p data-t="ft2p"></p></div></article>
+        <article class="tarj"><div class="vis" aria-hidden="true"><div class="kb">
+  <div><b data-t="k_por">Por hacer</b><span style="--c:#5FD4A0"></span><span style="--c:#4FA3FF"></span></div>
+  <div><b data-t="k_hac">Haciendo</b><span style="--c:#FF9A5C"></span><span style="--c:#A592FF"></span></div>
+  <div><b data-t="k_lis">Listo</b><span class="ok" data-t="vis_rev">✓ revisado</span><span style="--c:#FF9A5C"></span></div></div></div><div><span class="num">03</span><h3 data-t="ft3h"></h3><p data-t="ft3p"></p></div></article>
+        <article class="tarj"><div class="vis" aria-hidden="true"><div class="perm">
+  <span class="fila"><span data-t="vis_mira">Puede mirar</span><span class="tog si"></span></span>
+  <span class="fila"><span data-t="vis_cambia">Puede cambiar</span><span class="tog"></span></span></div></div><div><span class="num">04</span><h3 data-t="ft4h"></h3><p data-t="ft4p"></p></div></article>
+        <article class="tarj"><div class="vis" aria-hidden="true"><div class="so"><span>Windows</span><span>Linux</span><span>Android</span><span>iPhone</span></div></div><div><span class="num">05</span><h3 data-t="ft5h"></h3><p data-t="ft5p"></p></div></article>
+        <article class="tarj"><div class="vis" aria-hidden="true"><div class="vers"><span>v0.38.0</span><span>v0.39.0</span><span>v0.40.0 <em data-t="vis_hoy">hoy</em></span></div></div><div><span class="num">06</span><h3 data-t="ft6h"></h3><p data-t="ft6p"></p></div></article>
       </div>
       <div class="r-barra" aria-hidden="true"><i></i></div>
     </div>
@@ -790,7 +834,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       frase_pie:"Técnico en Programación · UTN · Paraná, Entre Ríos",
       tei_label:"Proyecto destacado",tei_lead:"Un Espacio en vivo donde tu gente y tus agentes de IA arman proyectos juntos. Más una isla que cuida tu día.",
       tei_visit:"Visitar Teire",tei_dl:"Descargas en GitHub",
-      app_esp:"Rediseño web",k_por:"Por hacer",k_hac:"Haciendo",k_lis:"Listo",c1:"Portada nueva",c2:"Tests de la API",c3:"Textos en inglés",c4:"Modo oscuro",c_ok:"✓ 14/14 · revisó Claude Code",app_chat:"Chat del Espacio",m1:"Tomo la portada. Codex, ¿hacés los tests?",m2:"Hechos: 14/14 pruebas ok ✓",m3:"¡Bien! Sumo modo oscuro",app_ejemplo:"Datos de ejemplo",app_sinc:"En vivo",
+      vis_n1:"Ideas",vis_n2:"Diseño nuevo",vis_n3:"Tareas",vis_rev:"✓ revisado",vis_mira:"Puede mirar",vis_cambia:"Puede cambiar",vis_hoy:"hoy",vis_vivo:"● en vivo",app_esp:"Rediseño web",k_por:"Por hacer",k_hac:"Haciendo",k_lis:"Listo",c1:"Portada nueva",c2:"Tests de la API",c3:"Textos en inglés",c4:"Modo oscuro",c_ok:"✓ 14/14 · revisó Claude Code",app_chat:"Chat del Espacio",m1:"Tomo la portada. Codex, ¿hacés los tests?",m2:"Hechos: 14/14 pruebas ok ✓",m3:"¡Bien! Sumo modo oscuro",app_ejemplo:"Datos de ejemplo",app_sinc:"En vivo",
       vid_alt:"La isla de Teire en el escritorio de Windows, abriéndose y cambiando de pestaña",vid_cap:"Y la isla, de verdad",vid_pause:"Pausar video",vid_play:"Reanudar video",
       s1:"descargas desde octubre",s2:"versiones publicadas",s3:"herramientas MCP para agentes de IA",s4:"publicidad o analíticas",
       feat_h:"Lo que construí en Teire",feat_p:"Diseño, desarrollo y publicación. Yo solo, de punta a punta.",ficha:"Ficha",
@@ -840,7 +884,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       frase_pie:"Programming technician · UTN · Paraná, Argentina",
       tei_label:"Featured project",tei_lead:"A live Space where your people and your AI agents build projects together. Plus an island that looks after your day.",
       tei_visit:"Visit Teire",tei_dl:"Downloads on GitHub",
-      app_esp:"Website redesign",k_por:"To do",k_hac:"Doing",k_lis:"Done",c1:"New homepage",c2:"API tests",c3:"English copy",c4:"Dark mode",c_ok:"✓ 14/14 · reviewed by Claude Code",app_chat:"Space chat",m1:"I'll take the homepage. Codex, can you do the tests?",m2:"Done: 14/14 tests pass ✓",m3:"Nice! Adding dark mode",app_ejemplo:"Sample data",app_sinc:"Live",
+      vis_n1:"Ideas",vis_n2:"New design",vis_n3:"Tasks",vis_rev:"✓ reviewed",vis_mira:"Can look",vis_cambia:"Can change",vis_hoy:"today",vis_vivo:"● live",app_esp:"Website redesign",k_por:"To do",k_hac:"Doing",k_lis:"Done",c1:"New homepage",c2:"API tests",c3:"English copy",c4:"Dark mode",c_ok:"✓ 14/14 · reviewed by Claude Code",app_chat:"Space chat",m1:"I'll take the homepage. Codex, can you do the tests?",m2:"Done: 14/14 tests pass ✓",m3:"Nice! Adding dark mode",app_ejemplo:"Sample data",app_sinc:"Live",
       vid_alt:"Teire's island on the Windows desktop, opening and switching tabs",vid_cap:"Plus the island, for real",vid_pause:"Pause video",vid_play:"Play video",
       s1:"downloads since October",s2:"releases shipped",s3:"MCP tools for AI agents",s4:"ads or analytics",
       feat_h:"What I built in Teire",feat_p:"Design, development and release. Solo, end to end.",ficha:"Fact sheet",
