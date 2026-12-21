@@ -92,7 +92,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
 .chip.linea:hover{background:var(--tinta);color:var(--noche)}
 
 /* ---------- 1 · portada ---------- */
-#inicio .pantalla{display:flex;flex-direction:column;justify-content:space-between;padding:86px var(--margen) clamp(20px,3svh,34px)}
+#inicio .pantalla{display:flex;flex-direction:column;justify-content:flex-end;padding:86px var(--margen) clamp(20px,3svh,34px)}
 .ini-top{display:flex;justify-content:space-between;align-items:center;gap:10px 18px;flex-wrap:wrap;font-weight:600;font-size:14px;transition:opacity .3s}
 .ini-top .links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .ini-top a{text-decoration:none}
@@ -107,7 +107,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
 .nombre .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
 .nombre .l{display:inline-block;transform:translateY(108%);animation:ola 1.1s var(--salida) forwards;animation-delay:calc(.15s + var(--i)*45ms)}
 @keyframes ola{to{transform:none}}
-.ini-fila{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-top:clamp(26px,4.5svh,44px)}
+.ini-fila{display:flex;justify-content:space-between;align-items:center;gap:16px 32px;flex-wrap:wrap;margin-top:clamp(26px,4.5svh,44px)}
 .rol{margin:0;font-weight:600;font-size:clamp(22px,3vw,44px);letter-spacing:-.03em;line-height:1.05}
 .rol small{display:block;margin-top:10px;font-size:clamp(15px,1.4vw,19px);color:var(--suave);font-weight:500;letter-spacing:-.01em;max-width:34ch;line-height:1.3}
 .desliza{position:absolute;right:var(--margen);top:50%;writing-mode:vertical-rl;color:var(--tenue);opacity:calc(1 - var(--p)*6)}
@@ -125,7 +125,7 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
 .frase-pie{margin:clamp(24px,4svh,44px) 0 0;color:var(--suave);opacity:clamp(0,calc((var(--p) - .72)*5),1)}
 
 /* ---------- 3 · teire (el momento estrella) ---------- */
-.teire{--t0:clamp(0,calc(var(--p)/.2),1);--t1:clamp(0,calc((var(--p) - .1)/.12),1);--tA:clamp(0,calc((var(--p) - .1)/.2),1);--t3:clamp(0,calc((var(--p) - .6)/.08),1)}
+.teire{--k1:clamp(0,calc((var(--p) - .26)/.06),1);--k2:clamp(0,calc((var(--p) - .45)/.06),1);--t0:clamp(0,calc(var(--p)/.2),1);--t1:clamp(0,calc((var(--p) - .1)/.12),1);--tA:clamp(0,calc((var(--p) - .1)/.2),1);--t3:clamp(0,calc((var(--p) - .6)/.08),1)}
 .t-palabra{position:absolute;left:50%;top:50%;margin:0;font-weight:700;font-size:31vw;line-height:.8;letter-spacing:-.07em;white-space:nowrap;transform:translate(-50%,-50%) translateY(calc(var(--t0)*-30svh)) scale(calc(1 - var(--t0)*.5));opacity:calc(1 - var(--t0)*.9);pointer-events:none}
 .t-info{position:absolute;left:var(--margen);top:21svh;width:min(34vw,470px);opacity:var(--t1);transform:translateY(calc((1 - var(--t1))*30px))}
 .t-et{display:flex;align-items:center;gap:10px;color:var(--violeta-t);font-weight:600;font-size:14px;margin:0 0 14px}
@@ -161,7 +161,32 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
 .burbuja.entra{background:#26232F;border-bottom-left-radius:4px}
 .burbuja.sale{align-self:flex-end;background:var(--violeta);color:#fff;border-bottom-right-radius:4px}
 .v-pie{padding:0 14px 10px;color:var(--tenue)}
-.celu{position:absolute;right:-1.5%;bottom:-6%;width:clamp(110px,11vw,160px);aspect-ratio:9/18.5;background:#121118;border:2px solid #36323F;border-radius:26px;padding:28px 10px 10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+/* maqueta del Espacio: kanban, chat y los cursores de los agentes */
+.e-nom{font-weight:600;font-size:13px;margin-left:2px}
+.e-caras{margin-left:auto;display:flex}
+.e-caras i{width:22px;height:22px;border-radius:50%;background:var(--c);color:#0B0B0D;font:700 10px/19px var(--f);text-align:center;font-style:normal;margin-left:-6px;border:2px solid #131219}
+.e-lona{position:relative;flex:1;display:grid;grid-template-columns:1.6fr 1fr;gap:10px;padding:12px;min-height:0}
+.e-kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+.e-col{background:#1B1923;border:1px solid #26232F;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.e-col h5{margin:0 0 2px;font:600 10px var(--mono);color:var(--suave);text-transform:uppercase;letter-spacing:.05em}
+.e-card{background:#25222E;border:1px solid #322E3D;border-radius:9px;padding:7px 8px;font-size:clamp(11px,.95vw,13px);line-height:1.25;font-weight:600}
+.e-card small{display:block;margin-top:4px;font:600 10px var(--mono);color:var(--c,var(--suave))}
+.e-card.ok{border-color:rgba(95,212,160,.45)}
+.e-card.ok small{color:var(--verde)}
+.e-card.slot{max-height:80px;transition:opacity .35s,max-height .4s,padding .4s,border-width .4s,transform .4s var(--salida)}
+.e-card.slot:not(.on){opacity:0;max-height:0;padding-top:0;padding-bottom:0;border-width:0;transform:translateY(-6px)}
+.e-chat{background:#1B1923;border:1px solid #26232F;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden}
+.e-chat h4{margin:0 0 2px;font-size:13px;letter-spacing:-.01em}
+.e-msg{margin:0;font-size:clamp(11px,.95vw,13px);line-height:1.3;background:#26232F;border-radius:12px;border-bottom-left-radius:4px;padding:7px 9px;max-width:96%}
+.e-msg b{display:block;font-size:10.5px;color:var(--c);margin-bottom:2px}
+.e-msg.yo{align-self:flex-end;background:var(--violeta);color:#fff;border-bottom-left-radius:12px;border-bottom-right-radius:4px}
+.e-cur{position:absolute;z-index:2;display:flex;align-items:flex-start;pointer-events:none}
+.e-cur svg{width:15px;height:15px;fill:var(--c);stroke:#0B0B0D;stroke-width:1}
+.e-cur em{font:700 10px var(--f);font-style:normal;color:#0B0B0D;background:var(--c);padding:2px 6px;border-radius:6px;margin:11px 0 0 -2px;white-space:nowrap}
+.e-c1{left:calc(13% + var(--k1)*21%);top:calc(30% - var(--k1)*10%)}
+.e-c2{left:calc(26% + var(--k2)*20%);top:calc(40% - var(--k2)*16%)}
+.celu .e-card{margin-top:8px;font-size:11px}
+.celu{position:absolute;left:-4%;bottom:-8%;width:clamp(110px,11vw,160px);aspect-ratio:9/18.5;background:#121118;border:2px solid #36323F;border-radius:26px;padding:28px 10px 10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
 .celu::before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:34%;height:9px;border-radius:9px;background:#24212C}
 .celu .v-dia{font-size:15px}
 .celu .tarea{font-size:11px;gap:6px}
@@ -192,7 +217,9 @@ body[data-zona="stack"] .marca{color:var(--tinta-p)}
   .v-dia{font-size:15px}.v-sub{font-size:11px;margin-bottom:6px}
   .tarea{font-size:11px;padding:5px 0;gap:6px}.chk{width:14px;height:14px}
   .burbuja{font-size:11px;padding:6px 8px}
-  .v-pie,.v-barra i{display:none}
+  .v-pie{display:none}
+  .e-lona{grid-template-columns:1fr;padding:8px}.e-chat{display:none}
+  .e-col{padding:6px;gap:4px}.e-card{font-size:10px;padding:5px 6px}.e-cur{display:none}
   .celu{display:none}
   .t-video figcaption{font-size:10px}
   .t-stats{bottom:2svh}
@@ -449,20 +476,11 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
   <!-- 1 · portada -->
   <section class="esc" id="inicio" data-esc data-isla="inicio" style="--alto:240">
     <div class="pantalla">
-      <div class="ini-top" style="position:relative;z-index:1">
-        <span>Paraná, Entre Ríos</span>
-        <span class="links">
-          <a href="https://github.com/codewtato" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://www.linkedin.com/in/matias-d-agostino-291380357/" target="_blank" rel="noopener">LinkedIn</a>
-          <button type="button" class="vista-link" id="vistaLink" data-t="vista_simple">Vista simple</button>
-          <span class="disp" data-t="avail">Disponible para trabajar</span>
-        </span>
-      </div>
       <div class="ini-abajo" style="position:relative;z-index:1">
         <h1 class="nombre" aria-label="Matías D'Agostino"><span class="ln" aria-hidden="true">Matías</span><span class="ln" aria-hidden="true">D'Agostino</span></h1>
         <div class="ini-fila">
-          <p class="rol"><span data-t="role">Desarrollador Full-Stack</span><small data-t="hero_p">Programo el sistema completo y lo publico para que lo use gente.</small></p>
-          <div class="chips"><a class="chip" href="#teire" data-t="cta_teire">Ver Teire</a><a class="chip linea" href="#contacto" data-t="cta_contact">Contactarme</a></div>
+          <p class="rol" data-t="role">Desarrollador Full-Stack</p>
+          <span class="disp" data-t="avail">Disponible para trabajar</span>
         </div>
       </div>
       <span class="desliza mono" aria-hidden="true" data-t="scroll">Deslizá</span>
@@ -492,28 +510,38 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       </div>
       <div class="t-esc">
         <div class="ventana oculta-al-video" aria-hidden="true">
-          <div class="v-barra"><img src="media/teire-icono.svg" alt="" width="26" height="26"><i class="act"></i><i></i><i></i><i></i><i></i></div>
-          <div class="v-cuerpo">
-            <div class="v-panel">
-              <p class="v-dia" data-t="app_hoy">Hoy</p>
-              <p class="v-sub"><span data-t="app_cosas">3 cosas</span> · <span class="swap"><span data-desde="0" data-hasta=".3">0</span><span data-desde=".3" data-hasta=".38">1</span><span data-desde=".38">2</span></span> <span data-t="app_hechas">hechas</span></p>
-              <div class="tarea" data-desde=".3"><span class="chk"></span><span class="txt" data-t="app_t1">Mandar el informe</span></div>
-              <div class="tarea" data-desde=".38"><span class="chk"></span><span class="txt" data-t="app_t2">Llamar a Mateo</span></div>
-              <div class="tarea"><span class="chk"></span><span class="txt" data-t="app_t3">Fotos del viaje</span></div>
-              <div class="tarea nueva" data-desde=".54"><span class="chk"></span><span class="txt" data-t="app_t4">Comprar pan</span></div>
+          <div class="v-barra"><img src="media/teire-icono.svg" alt="" width="26" height="26"><span class="e-nom" data-t="app_esp">Rediseño web</span>
+            <span class="e-caras"><i style="--c:#5FD4A0">T</i><i style="--c:#F2A65A">C</i><i class="aparece" data-desde=".36" style="--c:#A592FF">X</i></span></div>
+          <div class="e-lona">
+            <div class="e-kanban">
+              <div class="e-col"><h5 data-t="k_por">Por hacer</h5>
+                <div class="e-card slot" data-desde="0" data-hasta=".3" data-t="c1">Portada nueva</div>
+                <div class="e-card slot" data-desde="0" data-hasta=".36" data-t="c2">Tests de la API</div>
+                <div class="e-card" data-t="c3">Textos en inglés</div>
+                <div class="e-card slot" data-desde=".55"><span data-t="c4">Modo oscuro</span><small style="--c:#5FD4A0">@tato</small></div>
+              </div>
+              <div class="e-col"><h5 data-t="k_hac">Haciendo</h5>
+                <div class="e-card slot" data-desde=".3"><span data-t="c1">Portada nueva</span><small style="--c:#F2A65A">Claude Code</small></div>
+                <div class="e-card slot" data-desde=".36" data-hasta=".5"><span data-t="c2">Tests de la API</span><small style="--c:#A592FF">Codex</small></div>
+              </div>
+              <div class="e-col"><h5 data-t="k_lis">Listo</h5>
+                <div class="e-card slot ok" data-desde=".5"><span data-t="c2">Tests de la API</span><small data-t="c_ok">✓ 14/14 · revisó Claude Code</small></div>
+              </div>
             </div>
-            <div class="v-panel v-chat">
-              <h4 data-t="app_chat">Familia</h4>
-              <div class="burbuja entra aparece" data-desde=".43" data-t="app_m1">¿Quién compra el pan?</div>
-              <div class="burbuja sale aparece" data-desde=".49" data-t="app_m2">Yo, ya lo anoté ✓</div>
+            <div class="e-chat"><h4 data-t="app_chat">Chat del Espacio</h4>
+              <p class="e-msg aparece" data-desde=".4" style="--c:#F2A65A"><b>Claude Code · Jefe</b><span data-t="m1">Tomo la portada. Codex, ¿hacés los tests?</span></p>
+              <p class="e-msg aparece" data-desde=".46" style="--c:#A592FF"><b>Codex</b><span data-t="m2">Hechos: 14/14 pruebas ok ✓</span></p>
+              <p class="e-msg yo aparece" data-desde=".53" data-t="m3">¡Bien! Sumo modo oscuro</p>
             </div>
+            <span class="e-cur e-c1" style="--c:#F2A65A"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><em>Claude Code</em></span>
+            <span class="e-cur e-c2 aparece" data-desde=".36" style="--c:#A592FF"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><em>Codex</em></span>
           </div>
           <p class="v-pie mono" data-t="app_ejemplo">Datos de ejemplo</p>
         </div>
         <div class="celu aparece oculta-al-video" data-desde=".58" aria-hidden="true">
-          <p class="v-dia" data-t="app_hoy">Hoy</p>
-          <div class="tarea"><span class="chk"></span><span class="txt" data-t="app_t4">Comprar pan</span></div>
-          <span class="sinc" data-t="app_sinc">Sincronizado</span>
+          <p class="v-dia" data-t="app_esp">Rediseño web</p>
+          <div class="e-card ok"><span data-t="c2">Tests de la API</span><small>✓ 14/14</small></div>
+          <span class="sinc" data-t="app_sinc">En vivo</span>
         </div>
         <figure class="t-video aparece" data-desde=".74">
           <video id="islaVid" muted loop playsinline preload="none" poster="media/isla-cerrada-escena.webp" data-t-aria="vid_alt" aria-label="La isla de Teire en el escritorio de Windows, abriéndose y cambiando de pestaña">
@@ -526,9 +554,9 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
         </figure>
       </div>
       <div class="t-stats" role="list">
-        <div class="stat" role="listitem"><b data-contar="700" data-suf="+" data-de=".6" data-a=".72">700+</b><span data-t="s1">descargas en GitHub</span></div>
-        <div class="stat" role="listitem"><b data-contar="79" data-de=".62" data-a=".74">79</b><span data-t="s2">versiones en 4 semanas</span></div>
-        <div class="stat" role="listitem"><b data-contar="4" data-de=".64" data-a=".72">4</b><span data-t="s3">sistemas operativos</span></div>
+        <div class="stat" role="listitem"><b data-contar="1300" data-suf="+" data-de=".6" data-a=".72">1.300+</b><span data-t="s1">descargas desde octubre</span></div>
+        <div class="stat" role="listitem"><b data-contar="100" data-suf="+" data-de=".62" data-a=".74">100+</b><span data-t="s2">versiones publicadas</span></div>
+        <div class="stat" role="listitem"><b data-contar="42" data-de=".64" data-a=".72">42</b><span data-t="s3">acciones para agentes de IA (MCP)</span></div>
         <div class="stat" role="listitem"><b>0</b><span data-t="s4">publicidad o analíticas</span></div>
       </div>
     </div>
@@ -543,17 +571,17 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
           <span class="mono" data-t="ficha">Ficha</span>
           <dl>
             <dt data-t="fk1">Plataformas</dt><dd data-t="fv1">Windows, Linux, Android e iPhone</dd>
-            <dt data-t="fk2">Tecnología</dt><dd>Tauri</dd>
+            <dt data-t="fk2">Tecnología</dt><dd>Tauri 2, TypeScript, Supabase</dd>
             <dt data-t="fk3">Precio</dt><dd data-t="fv3">Gratis, sin publicidad</dd>
             <dt data-t="fk4">Mi rol</dt><dd data-t="fv4">Diseño, desarrollo y publicación, yo solo</dd>
           </dl>
         </article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="12" rx="1.5"/><path d="M6 18h7"/></svg></span><div><h3 data-t="ft1h">App multiplataforma</h3><p data-t="ft1p">Una sola app para Windows, Linux, Android e iPhone, con una isla de escritorio en Windows.</p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><h3 data-t="ft2h">Tiempo real</h3><p data-t="ft2p">Listas, chat y un espacio colaborativo donde ves los cambios de los demás al instante.</p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/></svg></span><div><h3 data-t="ft3h">Funciona sin internet</h3><p data-t="ft3p">Anda sin conexión y sincroniza los datos al volver.</p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><h3 data-t="ft4h">Privacidad</h3><p data-t="ft4p">Notas con PIN cifradas en el equipo, sin publicidad ni analíticas.</p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></span><div><h3 data-t="ft5h">Asistente con IA</h3><p data-t="ft5p">Teire IA crea, recuerda y manda cosas por voz o por texto. Por ahora solo en español.</p></div></article>
-        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><div><h3 data-t="ft6h">Entrega continua</h3><p data-t="ft6p">Publico versiones seguido y la app se actualiza sola en cada equipo.</p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></svg></span><div><h3 data-t="ft1h"></h3><p data-t="ft1p"></p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M2 12v3M22 12v3"/></svg></span><div><h3 data-t="ft2h"></h3><p data-t="ft2p"></p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="6" rx="1.5"/></svg></span><div><h3 data-t="ft3h"></h3><p data-t="ft3p"></p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><h3 data-t="ft4h"></h3><p data-t="ft4p"></p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="12" rx="1.5"/><path d="M6 18h7"/></svg></span><div><h3 data-t="ft5h"></h3><p data-t="ft5p"></p></div></article>
+        <article class="tarj"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><div><h3 data-t="ft6h"></h3><p data-t="ft6p"></p></div></article>
       </div>
       <div class="r-barra" aria-hidden="true"><i></i></div>
     </div>
@@ -608,14 +636,14 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       <div class="v3-cab"><h2 data-t="vid_h">En video</h2><p data-t="vid_p">En mi canal muestro cada trabajo funcionando, recorro el código y explico cómo lo pensé.</p></div>
       <div class="aro-escena">
         <div class="aro" id="aro">
-          <button type="button" class="vcard" style="--i:0" data-yt="_TogzDXgydc" data-t-aria="v1a" aria-label="Food Store, entrega final"><img src="https://i.ytimg.com/vi/_TogzDXgydc/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">8:02</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v1t">Food Store, entrega final</b><small data-t="v1s">Programación 4 · trabajo final</small></span></button>
-          <button type="button" class="vcard" style="--i:1" data-yt="q6uBtucuSU8" data-t-aria="v2a" aria-label="Food Store, backend y frontend"><img src="https://i.ytimg.com/vi/q6uBtucuSU8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">19:54</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v2t">Food Store, backend y frontend</b><small data-t="v2s">Programación 4</small></span></button>
-          <button type="button" class="vcard" style="--i:2" data-yt="8cQjU15Impg" data-t-aria="v3a" aria-label="Gestión de solicitudes"><img src="https://i.ytimg.com/vi/8cQjU15Impg/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">13:04</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v3t">Gestión de solicitudes</b><small data-t="v3s">Metodología de Sistemas II · trabajo final</small></span></button>
-          <button type="button" class="vcard" style="--i:3" data-yt="Th7PR_FLsZc" data-t-aria="v4a" aria-label="Simulación de entrevista"><img src="https://i.ytimg.com/vi/Th7PR_FLsZc/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">3:44</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v4t">Simulación de entrevista</b><small data-t="v4s">En inglés</small></span></button>
-          <button type="button" class="vcard" style="--i:4" data-yt="Nve0rOlY0BQ" data-t-aria="v5a" aria-label="Java y JPA"><img src="https://i.ytimg.com/vi/Nve0rOlY0BQ/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">11:19</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v5t">Java y JPA</b><small data-t="v5s">Programación · parcial</small></span></button>
-          <button type="button" class="vcard" style="--i:5" data-yt="B-gp8vWoR1g" data-t-aria="v6a" aria-label="Programación orientada a objetos"><img src="https://i.ytimg.com/vi/B-gp8vWoR1g/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">7:25</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v6t">Programación orientada a objetos</b><small data-t="v6s">Programación 4 · parcial</small></span></button>
-          <button type="button" class="vcard" style="--i:6" data-yt="rZG5XjAzKFA" data-t-aria="v7a" aria-label="Base de datos relacional"><img src="https://i.ytimg.com/vi/rZG5XjAzKFA/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">17:38</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v7t">Base de datos relacional</b><small data-t="v7s">Bases de Datos · trabajo final</small></span></button>
-          <button type="button" class="vcard" style="--i:7" data-yt="BQmNQFKR354" data-t-aria="v8a" aria-label="Algoritmos de búsqueda y ordenamiento"><img src="https://i.ytimg.com/vi/BQmNQFKR354/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">12:02</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v8t">Algoritmos de búsqueda y ordenamiento</b><small data-t="v8s">Programación</small></span></button>
+          <button type="button" class="vcard" style="--i:0" data-yt="_TogzDXgydc" data-t-aria="v1a" aria-label="Ver video: Food Store, entrega final"><img src="https://i.ytimg.com/vi/_TogzDXgydc/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">8:02</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v1t">Food Store, entrega final</b><small data-t="v1s">Programación 4 · trabajo final</small></span></button>
+          <button type="button" class="vcard" style="--i:1" data-yt="q6uBtucuSU8" data-t-aria="v2a" aria-label="Ver video: Food Store, backend y frontend"><img src="https://i.ytimg.com/vi/q6uBtucuSU8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">19:54</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v2t">Food Store, backend y frontend</b><small data-t="v2s">Programación 4</small></span></button>
+          <button type="button" class="vcard" style="--i:2" data-yt="1jd7qIaboiU" data-t-aria="v3a" aria-label="Ver video: Food Store, catálogo y carrito"><img src="https://i.ytimg.com/vi/1jd7qIaboiU/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">14:18</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v3t">Food Store, catálogo y carrito</b><small data-t="v3s">Programación 4</small></span></button>
+          <button type="button" class="vcard" style="--i:3" data-yt="8cQjU15Impg" data-t-aria="v4a" aria-label="Ver video: Refactoring con pruebas"><img src="https://i.ytimg.com/vi/8cQjU15Impg/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">13:04</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v4t">Refactoring con pruebas</b><small data-t="v4s">Metodología de Sistemas II · trabajo final</small></span></button>
+          <button type="button" class="vcard" style="--i:4" data-yt="B-gp8vWoR1g" data-t-aria="v5a" aria-label="Ver video: Programación orientada a objetos"><img src="https://i.ytimg.com/vi/B-gp8vWoR1g/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">7:25</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v5t">Programación orientada a objetos</b><small data-t="v5s">Programación 4 · parcial</small></span></button>
+          <button type="button" class="vcard" style="--i:5" data-yt="Nve0rOlY0BQ" data-t-aria="v6a" aria-label="Ver video: Java y JPA"><img src="https://i.ytimg.com/vi/Nve0rOlY0BQ/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">11:19</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v6t">Java y JPA</b><small data-t="v6s">Programación · parcial</small></span></button>
+          <button type="button" class="vcard" style="--i:6" data-yt="1os7mgmLZAw" data-t-aria="v7a" aria-label="Ver video: Trabajo final en equipo"><img src="https://i.ytimg.com/vi/1os7mgmLZAw/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">14:47</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v7t">Trabajo final en equipo</b><small data-t="v7s">Programación 2 · 5 personas</small></span></button>
+          <button type="button" class="vcard" style="--i:7" data-yt="BQmNQFKR354" data-t-aria="v8a" aria-label="Ver video: Algoritmos de búsqueda y ordenamiento"><img src="https://i.ytimg.com/vi/BQmNQFKR354/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vc-dur">12:02</span><span class="vc-play"></span><span class="vc-txt"><b data-t="v8t">Algoritmos de búsqueda y ordenamiento</b><small data-t="v8s">Programación</small></span></button>
         </div>
       </div>
       <div class="v3-pie"><span class="v3-pasos" id="v3pasos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><span data-t="vid_mas">19 videos en el canal.</span> <a href="https://www.youtube.com/@MatiasDagostino-c4y" target="_blank" rel="noopener" data-t="vid_canal">Ver canal ↗</a></span></div>
@@ -725,20 +753,19 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       hero_p:"Programo el sistema completo y lo publico para que lo use gente.",scroll:"Deslizá",
       frase:"Programo el sistema *completo*, lo *publico* y lo usa *gente* *de* *verdad.*",
       frase_pie:"Técnico en Programación · UTN · Paraná, Entre Ríos",
-      tei_label:"Proyecto destacado",tei_lead:"Una app gratuita para organizar tu día y compartirlo con tu gente.",
+      tei_label:"Proyecto destacado",tei_lead:"Un Espacio en vivo donde tu gente y tus agentes de IA arman proyectos juntos. Más una isla que cuida tu día.",
       tei_visit:"Visitar Teire",tei_dl:"Descargas en GitHub",
-      app_hoy:"Hoy",app_cosas:"3 cosas",app_hechas:"hechas",app_t1:"Mandar el informe",app_t2:"Llamar a Mateo",app_t3:"Fotos del viaje",app_t4:"Comprar pan",
-      app_chat:"Familia",app_m1:"¿Quién compra el pan?",app_m2:"Yo, ya lo anoté ✓",app_ejemplo:"Datos de ejemplo",app_sinc:"Sincronizado",
-      vid_alt:"La isla de Teire en el escritorio de Windows, abriéndose y cambiando de pestaña",vid_cap:"La isla de Teire, de verdad",vid_pause:"Pausar video",vid_play:"Reanudar video",
-      s1:"descargas en GitHub",s2:"versiones en 4 semanas",s3:"sistemas operativos",s4:"publicidad o analíticas",
+      app_esp:"Rediseño web",k_por:"Por hacer",k_hac:"Haciendo",k_lis:"Listo",c1:"Portada nueva",c2:"Tests de la API",c3:"Textos en inglés",c4:"Modo oscuro",c_ok:"✓ 14/14 · revisó Claude Code",app_chat:"Chat del Espacio",m1:"Tomo la portada. Codex, ¿hacés los tests?",m2:"Hechos: 14/14 pruebas ok ✓",m3:"¡Bien! Sumo modo oscuro",app_ejemplo:"Datos de ejemplo",app_sinc:"En vivo",
+      vid_alt:"La isla de Teire en el escritorio de Windows, abriéndose y cambiando de pestaña",vid_cap:"Y la isla, de verdad",vid_pause:"Pausar video",vid_play:"Reanudar video",
+      s1:"descargas desde octubre",s2:"versiones publicadas",s3:"acciones para agentes de IA (MCP)",s4:"publicidad o analíticas",
       feat_h:"Lo que construí en Teire",feat_p:"Diseño, desarrollo y publicación. Yo solo, de punta a punta.",ficha:"Ficha",
       fk1:"Plataformas",fv1:"Windows, Linux, Android e iPhone",fk2:"Tecnología",fk3:"Precio",fv3:"Gratis, sin publicidad",fk4:"Mi rol",fv4:"Diseño, desarrollo y publicación, yo solo",
-      ft1h:"App multiplataforma",ft1p:"Una sola app para Windows, Linux, Android e iPhone, con una isla de escritorio en Windows.",
-      ft2h:"Tiempo real",ft2p:"Listas, chat y un espacio colaborativo donde ves los cambios de los demás al instante.",
-      ft3h:"Funciona sin internet",ft3p:"Anda sin conexión y sincroniza los datos al volver.",
-      ft4h:"Privacidad",ft4p:"Notas con PIN cifradas en el equipo, sin publicidad ni analíticas.",
-      ft5h:"Asistente con IA",ft5p:"Teire IA crea, recuerda y manda cosas por voz o por texto. Por ahora solo en español.",
-      ft6h:"Entrega continua",ft6p:"Publico versiones seguido y la app se actualiza sola en cada equipo.",
+      ft1h:"El Espacio en vivo",ft1p:"Una lona sin bordes con notas, kanban, documentos y flechas. Mouses en vivo y todos editan a la vez sin pisarse.",
+      ft2h:"Agentes de IA por MCP",ft2p:"Claude Code, Codex, Gemini o Cursor entran al Espacio con 42 acciones: leen, escriben, unen cosas y muestran su plan.",
+      ft3h:"Equipos de agentes",ft3p:"Se reparten las tarjetas del kanban, entregan con prueba y se revisan entre ellos. Vos aprobás.",
+      ft4h:"Permisos y privacidad",ft4p:"Por Espacio elegís si un agente mira o cambia. Sin publicidad ni analíticas, y notas con PIN cifradas.",
+      ft5h:"Cuatro sistemas",ft5p:"Windows, Linux, Android e iPhone, más una isla arriba de la pantalla en la compu.",
+      ft6h:"Entrega continua",ft6p:"Más de 100 versiones desde octubre; la app se actualiza sola en cada equipo.",
       proj_h:"Más proyectos",proj_p:"Trabajos de la tecnicatura, con su código en GitHub.",
       pk_stack:"Stack",pk_equipo:"Equipo",p_repo:"Ver código ↗",p_video:"Ver demo ↗",
       p1_et:"Trabajo final integrador · UTN",p1_desc:"Sistema web para automatizar las reservas de un bar y gestionar las señas.",p1_eq:"2 personas, con tutor",
@@ -752,7 +779,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       rec_h:"Recorrido",about_lead:"Técnico en Programación. Hago sistemas completos, de la base de datos a la pantalla.",
       h1p:"Técnico Universitario en Programación. La base: Java, Python, bases de datos y trabajo en equipo.",
       h2h:"Primeros sistemas",h2p:"Trabajos integradores con backend, frontend y base de datos, como Viringo's Bar y Food Store.",
-      h3p:"Mi app, del servidor al instalador: 4 sistemas, 79 versiones en 4 semanas y más de 700 descargas.",
+      h3p:"Mi app: un Espacio en vivo para personas y agentes de IA. 4 sistemas, más de 100 versiones y 1.300+ descargas.",
       h4h:"Hoy",h4p:"Disponible para empleo, freelance, colaboraciones y consultoría.",
       about_body:"Soy Técnico Universitario en Programación por la UTN. Aprendí construyendo: la facultad me dio la base y Teire me obligó a resolver todo lo demás, del servidor al instalador. Estoy abierto a sumarme a un equipo y a tomar proyectos freelance.",
       nk3:"Uso a diario",nk4:"Aprendiendo",nv4:"Tauri, Supabase y análisis de datos con R",nk5:"Disponible para",nv5:"Empleo, freelance, colaboraciones y consultoría",
@@ -765,7 +792,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       st_err:"No se pudo enviar el mensaje. Probá de nuevo, usá el botón de WhatsApp o escribime a codewtato@gmail.com.",
       foot_role:"Matías D'Agostino, Desarrollador Full-Stack",foot_city:"Paraná",lang_label:"Switch to English",lang_btn:"EN",
       isla:{inicio:"Inicio","que-hago":"Qué hago",teire:"Teire",construi:"Cómo está hecha",proyectos:"Proyectos",videos:"En video",stack:"Stack",recorrido:"Recorrido",contacto:"Escribime"},
-      det_teire:["mi app","700+ descargas","la isla, de verdad"],det_stack:["Backend","Frontend","Herramientas"],de:"de",wa_corto:"WhatsApp ↗",m_videos:"En video",vid_h:"En video",vid_p:"En mi canal muestro cada trabajo funcionando, recorro el código y explico cómo lo pensé.",vid_mas:"19 videos en el canal.",vid_canal:"Ver canal ↗",cerrar:"Cerrar",p_video2:"Ver video ↗",v1t:"Food Store, entrega final",v1s:"Programación 4 · trabajo final",v1a:"Ver video: Food Store, entrega final",v2t:"Food Store, backend y frontend",v2s:"Programación 4",v2a:"Ver video: Food Store, backend y frontend",v3t:"Gestión de solicitudes",v3s:"Metodología de Sistemas II · trabajo final",v3a:"Ver video: Gestión de solicitudes",v4t:"Simulación de entrevista",v4s:"En inglés",v4a:"Ver video: Simulación de entrevista",v5t:"Java y JPA",v5s:"Programación · parcial",v5a:"Ver video: Java y JPA",v6t:"Programación orientada a objetos",v6s:"Programación 4 · parcial",v6a:"Ver video: Programación orientada a objetos",v7t:"Base de datos relacional",v7s:"Bases de Datos · trabajo final",v7a:"Ver video: Base de datos relacional",v8t:"Algoritmos de búsqueda y ordenamiento",v8s:"Programación",v8a:"Ver video: Algoritmos de búsqueda y ordenamiento"
+      det_teire:["el Espacio","1.300+ descargas","y la isla"],det_stack:["Backend","Frontend","Herramientas"],de:"de",wa_corto:"WhatsApp ↗",m_videos:"En video",vid_h:"En video",vid_p:"Videos de programación: muestro cada trabajo funcionando, recorro el código y explico cómo lo pensé.",vid_mas:"19 videos en el canal.",vid_canal:"Ver canal ↗",cerrar:"Cerrar",p_video2:"Ver video ↗",v1t:"Food Store, entrega final",v1s:"Programación 4 · trabajo final",v1a:"Ver video: Food Store, entrega final",v2t:"Food Store, backend y frontend",v2s:"Programación 4",v2a:"Ver video: Food Store, backend y frontend",v3t:"Food Store, catálogo y carrito",v3s:"Programación 4",v3a:"Ver video: Food Store, catálogo y carrito",v4t:"Refactoring con pruebas",v4s:"Metodología de Sistemas II · trabajo final",v4a:"Ver video: Refactoring con pruebas",v5t:"Programación orientada a objetos",v5s:"Programación 4 · parcial",v5a:"Ver video: Programación orientada a objetos",v6t:"Java y JPA",v6s:"Programación · parcial",v6a:"Ver video: Java y JPA",v7t:"Trabajo final en equipo",v7s:"Programación 2 · 5 personas",v7a:"Ver video: Trabajo final en equipo",v8t:"Algoritmos de búsqueda y ordenamiento",v8s:"Programación",v8a:"Ver video: Algoritmos de búsqueda y ordenamiento"
     },
     en:{
       title:"Matías D'Agostino, Full-Stack Developer",skip:"Skip to content",
@@ -776,20 +803,19 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       hero_p:"I build the whole system and ship it for real people to use.",scroll:"Scroll",
       frase:"I build the *whole* system, I *ship* it, and *real* *people* use it.",
       frase_pie:"Programming technician · UTN · Paraná, Argentina",
-      tei_label:"Featured project",tei_lead:"A free app to organize your day and share it with your people.",
+      tei_label:"Featured project",tei_lead:"A live Space where your people and your AI agents build projects together. Plus an island that looks after your day.",
       tei_visit:"Visit Teire",tei_dl:"Downloads on GitHub",
-      app_hoy:"Today",app_cosas:"3 things",app_hechas:"done",app_t1:"Send the report",app_t2:"Call Mateo",app_t3:"Trip photos",app_t4:"Buy bread",
-      app_chat:"Family",app_m1:"Who's buying bread?",app_m2:"Me, already added it ✓",app_ejemplo:"Sample data",app_sinc:"Synced",
-      vid_alt:"Teire's island on the Windows desktop, opening and switching tabs",vid_cap:"Teire's island, for real",vid_pause:"Pause video",vid_play:"Play video",
-      s1:"downloads on GitHub",s2:"releases in 4 weeks",s3:"operating systems",s4:"ads or analytics",
+      app_esp:"Website redesign",k_por:"To do",k_hac:"Doing",k_lis:"Done",c1:"New homepage",c2:"API tests",c3:"English copy",c4:"Dark mode",c_ok:"✓ 14/14 · reviewed by Claude Code",app_chat:"Space chat",m1:"I'll take the homepage. Codex, can you do the tests?",m2:"Done: 14/14 tests pass ✓",m3:"Nice! Adding dark mode",app_ejemplo:"Sample data",app_sinc:"Live",
+      vid_alt:"Teire's island on the Windows desktop, opening and switching tabs",vid_cap:"Plus the island, for real",vid_pause:"Pause video",vid_play:"Play video",
+      s1:"downloads since October",s2:"releases shipped",s3:"actions for AI agents (MCP)",s4:"ads or analytics",
       feat_h:"What I built in Teire",feat_p:"Design, development and release. Solo, end to end.",ficha:"Fact sheet",
       fk1:"Platforms",fv1:"Windows, Linux, Android and iPhone",fk2:"Tech",fk3:"Price",fv3:"Free, no ads",fk4:"My role",fv4:"Design, development and release, solo",
-      ft1h:"Cross-platform app",ft1p:"One app for Windows, Linux, Android and iPhone, with a desktop island on Windows.",
-      ft2h:"Real time",ft2p:"Lists, chat and a collaborative space where you see other people's changes instantly.",
-      ft3h:"Works offline",ft3p:"Runs without a connection and syncs the data when you're back.",
-      ft4h:"Privacy",ft4p:"PIN-protected notes encrypted on the device, with no ads or analytics.",
-      ft5h:"AI assistant",ft5p:"Teire AI creates, reminds and sends things by voice or text. Spanish only for now.",
-      ft6h:"Continuous delivery",ft6p:"I ship versions often and the app updates itself on every device.",
+      ft1h:"The live Space",ft1p:"A borderless canvas with notes, kanban, docs and arrows. Live cursors, and everyone edits at once without clashing.",
+      ft2h:"AI agents over MCP",ft2p:"Claude Code, Codex, Gemini or Cursor join the Space with 42 actions: they read, write, connect things and show their plan.",
+      ft3h:"Agent teams",ft3p:"They split the kanban cards, deliver with proof and review each other. You approve.",
+      ft4h:"Permissions and privacy",ft4p:"Per Space you choose whether an agent can look or change things. No ads or analytics, and PIN notes encrypted.",
+      ft5h:"Four platforms",ft5p:"Windows, Linux, Android and iPhone, plus an island at the top of the screen on desktop.",
+      ft6h:"Continuous delivery",ft6p:"Over 100 releases since October; the app updates itself on every device.",
       proj_h:"More projects",proj_p:"Coursework systems, with their code on GitHub.",
       pk_stack:"Stack",pk_equipo:"Team",p_repo:"See code ↗",p_video:"See demo ↗",
       p1_et:"Final integrative project · UTN",p1_desc:"Web system that automates a bar's reservations and manages deposits.",p1_eq:"2 people, with a tutor",
@@ -803,7 +829,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       rec_h:"Path",about_lead:"Programming technician. I build complete systems, from the database to the screen.",
       h1p:"University Technician in Programming. The base: Java, Python, databases and teamwork.",
       h2h:"First systems",h2p:"Integrative projects with backend, frontend and database, like Viringo's Bar and Food Store.",
-      h3p:"My app, from the server to the installer: 4 systems, 79 releases in 4 weeks and over 700 downloads.",
+      h3p:"My app: a live Space for people and AI agents. 4 platforms, over 100 releases and 1,300+ downloads.",
       h4h:"Today",h4p:"Available for full-time roles, freelance, collaborations and consulting.",
       about_body:"I hold a university technical degree in programming from UTN. I learned by building: university gave me the base, and Teire forced me to solve everything else, from the server to the installer. I'm open to joining a team and taking on freelance projects.",
       nk3:"Daily stack",nk4:"Learning",nv4:"Tauri, Supabase and data analysis with R",nk5:"Open to",nv5:"Full-time roles, freelance, collaborations and consulting",
@@ -816,7 +842,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
       st_err:"The message could not be sent. Try again, use the WhatsApp button or email me at codewtato@gmail.com.",
       foot_role:"Matías D'Agostino, Full-Stack Developer",foot_city:"Paraná",lang_label:"Cambiar a español",lang_btn:"ES",
       isla:{inicio:"Home","que-hago":"What I do",teire:"Teire",construi:"How it's built",proyectos:"Projects",videos:"On video",stack:"Stack",recorrido:"Path",contacto:"Write to me"},
-      det_teire:["my app","700+ downloads","the island, for real"],det_stack:["Backend","Frontend","Tools"],de:"of",wa_corto:"WhatsApp ↗",m_videos:"On video",vid_h:"On video",vid_p:"On my channel I show each project running, walk through the code and explain how I thought it through. Videos are in Spanish, except the interview.",vid_mas:"19 videos on the channel.",vid_canal:"See channel ↗",cerrar:"Close",p_video2:"Watch video ↗",v1t:"Food Store, final delivery",v1s:"Programming 4 · final project",v1a:"Watch video: Food Store, final delivery",v2t:"Food Store, backend and frontend",v2s:"Programming 4",v2a:"Watch video: Food Store, backend and frontend",v3t:"Request management",v3s:"Systems Methodology II · final project",v3a:"Watch video: Request management",v4t:"Interview simulation",v4s:"In English",v4a:"Watch video: Interview simulation",v5t:"Java and JPA",v5s:"Programming · exam",v5a:"Watch video: Java and JPA",v6t:"Object-oriented programming",v6s:"Programming 4 · exam",v6a:"Watch video: Object-oriented programming",v7t:"Relational database",v7s:"Databases · final project",v7a:"Watch video: Relational database",v8t:"Search and sorting algorithms",v8s:"Programming",v8a:"Watch video: Search and sorting algorithms"
+      det_teire:["the Space","1,300+ downloads","plus the island"],det_stack:["Backend","Frontend","Tools"],de:"of",wa_corto:"WhatsApp ↗",m_videos:"On video",vid_h:"On video",vid_p:"Programming videos: I show each project running, walk through the code and explain how I thought it through. In Spanish.",vid_mas:"19 videos on the channel.",vid_canal:"See channel ↗",cerrar:"Close",p_video2:"Watch video ↗",v1t:"Food Store, final delivery",v1s:"Programming 4 · final project",v1a:"Watch video: Food Store, final delivery",v2t:"Food Store, backend and frontend",v2s:"Programming 4",v2a:"Watch video: Food Store, backend and frontend",v3t:"Food Store, catalog and cart",v3s:"Programming 4",v3a:"Watch video: Food Store, catalog and cart",v4t:"Refactoring with tests",v4s:"Systems Methodology II · final project",v4a:"Watch video: Refactoring with tests",v5t:"Object-oriented programming",v5s:"Programming 4 · exam",v5a:"Watch video: Object-oriented programming",v6t:"Java and JPA",v6s:"Programming · exam",v6a:"Watch video: Java and JPA",v7t:"Team final project",v7s:"Programming 2 · 5 people",v7a:"Watch video: Team final project",v8t:"Search and sorting algorithms",v8s:"Programming",v8a:"Watch video: Search and sorting algorithms"
     }
   };
   var lang='es';
@@ -904,7 +930,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
     e._cont.forEach(function(c){
       var de=parseFloat(c.getAttribute('data-de')),a=parseFloat(c.getAttribute('data-a')),n=+c.getAttribute('data-contar');
       var x=quieto()?1:lim((p-de)/(a-de));x=1-Math.pow(1-x,3);
-      c.textContent=Math.round(n*x)+(x>=1?(c.getAttribute('data-suf')||''):'');
+      c.textContent=Math.round(n*x).toLocaleString(lang==='es'?'es-AR':'en-US')+(x>=1?(c.getAttribute('data-suf')||''):'');
     });
   }
   /* la isla dice en qué parte estás */
@@ -1050,7 +1076,7 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
     new IntersectionObserver(function(es){visible=es[0].isIntersecting;arrancar();}).observe(ini);
     document.addEventListener('visibilitychange',arrancar);
     function luego(){setTimeout(arrancar,0);}
-    $('vistaBtn').addEventListener('click',luego);$('vistaLink').addEventListener('click',luego);
+    $('vistaBtn').addEventListener('click',luego);
     cv.classList.add('listo');arrancar();
   })();
 
@@ -1063,13 +1089,12 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
   document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('.isla-caja')) abrirMenu(false);});
 
   /* ---------- vista simple ---------- */
-  var vistaBtn=$('vistaBtn'),vistaLink=$('vistaLink');
+  var vistaBtn=$('vistaBtn');
   function aplicarVista(){
     body.classList.toggle('quieto',quieto());
     vistaBtn.setAttribute('aria-pressed',quieto()?'true':'false');
     vistaBtn.title=quieto()?t('vista_t_on'):t('vista_t_off');
     vistaBtn.setAttribute('aria-label',vistaBtn.title);
-    vistaLink.textContent=quieto()?t('vista_completa'):t('vista_simple');
     medir();cuadro();actualizarIsla(true);
   }
   function cambiarVista(){
@@ -1079,7 +1104,6 @@ dialog.yt::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(6px)}
     var dest=document.querySelector('[data-isla="'+ancla+'"]');if(dest) dest.scrollIntoView();
   }
   vistaBtn.addEventListener('click',cambiarVista);
-  vistaLink.addEventListener('click',cambiarVista);
 
   /* ---------- idioma ---------- */
   function aplicarIdioma(){
