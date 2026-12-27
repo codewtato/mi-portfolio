@@ -86,7 +86,9 @@
     var w = d.tip ? 190 : 95, a = d.tip ? 26 : 16; for (; pasos > 0; pasos--) { P.vx += ((d.x - P.x) * w - P.vx * a) * pt; P.vy += ((d.y - P.y) * w - P.vy * a) * pt; P.x += P.vx * pt; P.y += P.vy * pt; P.h += (d.h - P.h) * Math.min(1, pt * 9); }
     if (quieto) { P.x = d.x; P.y = d.y; P.h = d.h; P.vx = P.vy = 0; }
     salto = Math.max(0, salto - dt * 2.9); var br = Math.sin(salto * Math.PI) * 74, v = Math.hypot(P.vx, P.vy), es = lim(v / 5200, 0, .2), in_ = lim(P.vx / 130, -24, 24), k = P.h / 84;
-    cur.style.transform = 'translate(' + (P.x - 30) + 'px,' + (P.y - 84 - br) + 'px) rotate(' + in_ + 'deg) scale(' + k * (1 - es) + ',' + k * (1 + es + Math.sin(now / 520) * .014) + ')';
+    /* se dibuja al tamaño en que se ve (en pasos de medio) y la escala solo achica: si agranda, se pixela */
+    var q = Math.max(1, Math.ceil(k * (1.02 + es) * 2) / 2); if (q !== P.q) { P.q = q; cur.style.width = 60 * q + 'px'; cur.style.height = 84 * q + 'px'; } k /= q;
+    cur.style.transform = 'translate(' + (P.x - 30 * q) + 'px,' + (P.y - 84 * q - br) + 'px) rotate(' + in_ + 'deg) scale(' + k * (1 - es) + ',' + k * (1 + es + Math.sin(now / 520) * .014) + ')';
     var dx = v > 160 ? P.vx : ratX - P.x, dy = v > 160 ? P.vy : ratY - P.y + P.h * .6, m = Math.hypot(dx, dy) || 1; cur.style.setProperty('--px', dx / m * 3 + 'px'); cur.style.setProperty('--py', dy / m * 4 + 'px');
     var s = secs[0]; secs.forEach(function (e) { if (e.offsetTop <= scrollY + vh * .5) s = e; });
     var du = s.id === 'inicio' && !despierto && !ratX && scrollY < 30, tx = du ? L('Durmiendo', 'Asleep') : d.tip && h._n < h._l.length ? L('Escribiendo', 'Typing') : s.id === 'inicio' ? L('Despierto', 'Awake') : s.dataset.e; cur.classList.toggle('duerme', du); if (est.textContent !== tx) est.textContent = tx;
