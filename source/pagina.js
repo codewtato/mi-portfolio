@@ -24,28 +24,29 @@
   /* 2 · palabras, 3 · día, 5 · celu */
   var pals = todos('#pals b'), txts = todos('#txts>div'), fotos = todos('#vent img'), cielos = todos('.cielo'), todoH = $('todo');
   var VID = [
-    ['_TogzDXgydc', L('Food Store, entrega final', 'Food Store, final delivery'), L('Programación 4, trabajo final. 8 minutos.', 'Programming 4, final project. 8 minutes, in Spanish.'), '#FF8A5C'], ['q6uBtucuSU8', L('Food Store, backend y frontend', 'Food Store, backend and frontend'), L('Programación 4. 20 minutos.', 'Programming 4. 20 minutes, in Spanish.'), '#62B6FF'],
+    ['_TogzDXgydc', L('Food Store, entrega final', 'Food Store, final delivery'), L('Programación 4, trabajo final. 8 minutos.', 'Programming 4, final project. 8 minutes, in Spanish.'), '#F1E9DA'], ['q6uBtucuSU8', L('Food Store, backend y frontend', 'Food Store, backend and frontend'), L('Programación 4. 20 minutos.', 'Programming 4. 20 minutes, in Spanish.'), '#62B6FF'],
     ['1jd7qIaboiU', L('Food Store, catálogo y carrito', 'Food Store, catalog and cart'), L('Programación 4. 14 minutos.', 'Programming 4. 14 minutes, in Spanish.'), '#FFD23F'], ['8cQjU15Impg', L('Refactoring con pruebas', 'Refactoring with tests'), L('Metodología de Sistemas II, trabajo final. 13 minutos.', 'Systems Methodology II, final project. 13 minutes, in Spanish.'), '#6FDDA6'],
     ['B-gp8vWoR1g', L('Programación orientada a objetos', 'Object-oriented programming'), L('Programación 4, parcial. 7 minutos.', 'Programming 4, midterm. 7 minutes, in Spanish.'), '#FF8FC0'], ['Nve0rOlY0BQ', L('Java y JPA', 'Java and JPA'), L('Programación, parcial. 11 minutos.', 'Programming, midterm. 11 minutes, in Spanish.'), '#B79BFF']], NV = VID.length;
-  /* la caja de los videos: fv dice qué ficha está adelante (con decimales mientras cambia) */
-  $('fichas').innerHTML = VID.map(function (v, i) { return '<div class="fi" style="--k:' + v[3] + '"><img src="/media/v' + (i + 1) + '.webp" width="880" height="660" alt=""><b></b></div>'; }).join('');
-  var fic = todos('.fi'), canal = -1, fv = 0, pasoT = 0, vidP = 0, cajaU = '', INI = .1, FIN = .97;
+  /* el almanaque de los videos: fv dice qué hoja está adelante (con decimales mientras cambia) */
+  $('fichas').innerHTML = VID.map(function (v, i) { return '<div class="fi" style="--k:' + v[3] + '"><div class="fo"><img src="/media/v' + (i + 1) + '.webp" width="880" height="660" alt=""><b></b></div><div class="fd"><h3>' + v[1] + '</h3><p>' + v[2] + '</p></div></div>'; }).join('');
+  var fic = todos('.fi'), canal = -1, fv = 0, pasoT = 0, vidP = 0, almU = '', INI = .1, FIN = .97;
   function apagar() { var f = document.querySelector('.fi iframe'); if (f) f.remove(); $('vid').classList.remove('anda'); $('vVer').textContent = L('Reproducir', 'Play'); }
   function poner(n) {
     if (n === canal) return; var primera = canal < 0; canal = n; apagar(); fic.forEach(function (c, i) { c.classList.toggle('va', i === n); });
-    $('vT').textContent = VID[n][1]; $('vS').textContent = VID[n][2]; if (!primera && !quieto) salto = 1;
+    if (!primera && !quieto) salto = 1;
   }
-  function verVideo() { if ($('vid').classList.contains('anda')) { apagar(); return; } var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + VID[canal][0] + '?autoplay=1&rel=0'; f.title = VID[canal][1]; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; fic[canal].appendChild(f); $('vid').classList.add('anda'); $('vVer').textContent = L('Parar', 'Stop'); }
+  function verVideo() { if ($('vid').classList.contains('anda')) { apagar(); return; } var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + VID[canal][0] + '?autoplay=1&rel=0'; f.title = VID[canal][1]; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; fic[canal].querySelector('.fo').appendChild(f); $('vid').classList.add('anda'); $('vVer').textContent = L('Parar', 'Stop'); }
   function irA(n) { var e = $('videos'); scrollTo({ top: e.offsetTop + (INI + (n + .35) / NV * (FIN - INI)) * (e.offsetHeight - vh), behavior: quieto ? 'auto' : 'smooth' }); }
   $('vVer').addEventListener('click', function () { if (vidP < INI) irA(0); else verVideo(); }); $('vSig').addEventListener('click', function () { irA((canal + 1) % NV); });
   fic.forEach(function (c, i) { c.addEventListener('click', function () { if (i === canal) verVideo(); else irA(i); }); });
-  function caja(p) {
-    var suave = function (t) { return t * t * (3 - 2 * t); }, raw = tr(p, INI, FIN) * NV, n = Math.min(NV - 1, Math.floor(raw)), meta = n < NV - 1 ? n + suave(tr(raw - n, .68, 1)) : n, ab = suave(tr(p, .018, .062)), su = tr(p, .035, .1), gap = (vw < 821 ? 36 : 58) * lim(vh / 780, .6, 1);
-    vidP = p; fv += (meta - fv) * (quieto || Math.abs(meta - fv) > 2 ? 1 : Math.min(1, pasoT * 12)); if (Math.abs(meta - fv) < .001) fv = meta;
-    var clave = fv + '|' + ab + '|' + su + '|' + gap; if (clave === cajaU) return; cajaU = clave;
-    $('vid').style.setProperty('--ab', ab); var t = tr(p, .004, .026); $('vH').style.opacity = 1 - t; $('vH').style.transform = 'translateY(' + -t * 14 + 'svh)';
-    fic.forEach(function (c, i) { var d = i - fv, sube = 1 - Math.pow(1 - lim(su * 1.7 - i * .1, 0, 1), 3), y = Math.max(-d, 1 - sube, 0) * 108; c.style.visibility = y > 107 ? 'hidden' : 'visible'; c.style.transform = 'translate3d(0,' + y + '%,' + -(24 + Math.max(0, d) * gap) + 'px)'; c.style.setProperty('--so', lim(d * .13, 0, .66)); });
-    poner(Math.round(fv));
+  function almanaque(p) {
+    var suave = function (t) { return t * t * (3 - 2 * t); }, raw = tr(p, INI, FIN) * NV, n = Math.min(NV - 1, Math.floor(raw)), meta = n < NV - 1 ? n + suave(tr(raw - n, .5, 1)) : n, su = suave(tr(p, .018, .085));
+    vidP = p; fv += (meta - fv) * (quieto || Math.abs(meta - fv) > 2 ? 1 : Math.min(1, pasoT * 10)); if (Math.abs(meta - fv) < .001) fv = meta;
+    var clave = fv + '|' + su + '|' + p.toFixed(3) + '|' + vh; if (clave === almU) return; almU = clave;
+    var t = tr(p, .004, .026); $('vH').style.opacity = 1 - t; $('vH').style.transform = 'translateY(' + -t * 14 + 'svh)'; $('alm').style.transform = su < 1 ? 'translateY(' + (1 - su) * 52 + 'svh)' : 'none';
+    /* la hoja pasada gira por los anillos: viene hacia adelante, sube y cae atrás. Las que siguen asoman por abajo */
+    fic.forEach(function (c, i) { var d = i - fv, at = Math.max(0, d); c.style.visibility = d <= -1 || d > 3.5 ? 'hidden' : 'visible'; c.style.transform = 'translate3d(0,' + Math.min(at, 3) * 6 + 'px,' + -at * 2 + 'px)' + (d < 0 ? ' rotateX(' + -d * 350 + 'deg)' : ''); c.style.setProperty('--so', lim(at * .2, 0, .5)); });
+    poner(Math.min(NV - 1, Math.floor(fv + .72)));
   }
   var capas = todos('.capa'), pelds = todos('.peld'), peld = -1;
   function av(id) { var e = $(id); return lim((scrollY - e.offsetTop) / (e.offsetHeight - vh), 0, 1); }
@@ -60,7 +61,7 @@
     var q = s[2] > .5, a = q ? tr(p, .72, 1) * .45 + .1 : p / .74, as = $('astro'); as.style.transform = 'translate(' + mez(-.06, .96, a) * vw + 'px,' + (vh * .62 - Math.sin(lim(a, 0, 1) * Math.PI) * vh * .3) + 'px)'; as.style.background = q ? '#F3F0FF' : color([255, 226, 120], [255, 190, 110], s[1]); as.style.boxShadow = q ? '0 0 90px #aab4ff88' : '0 0 110px #ffe9a8bb'; as.style.opacity = Math.abs(s[2] - .5) * 2;
     $('estr').style.opacity = s[2]; var i = s[2] > 0 ? 2 : s[1] > 0 ? 1 : 0; todos('.loma').forEach(function (l, n) { var L = n ? LO2 : LO; l.style.setProperty('--l', color(L[i], L[i + 1], s[i])); }); $('dia').style.setProperty('--td', p > .55 ? '#FFFDF8' : '#16243A');
     $('vent').style.transform = 'translateY(' + (1 - tr(p, 0, .15)) * 34 + 'svh)';
-    caja(av('videos')); $('stk').classList.toggle('abre', capas[0].querySelector('.corte').getBoundingClientRect().top < vh * .8);
+    almanaque(av('videos')); $('stk').classList.toggle('abre', capas[0].querySelector('.corte').getBoundingClientRect().top < vh * .8);
     p = av('stack'); var c = Math.min(2, Math.floor(p * 3)); capas.forEach(function (e, i) { e.classList.toggle('va', i === c); });
     p = av('recorrido'); var g = Math.min(3, Math.floor(p * 4.4)); if (g !== peld) { if (peld >= 0) salto = 1; peld = g; pelds.forEach(function (e, i) { e.classList.toggle('va', i <= g); }); $('escal').style.setProperty('--v', g); }
   }
@@ -77,9 +78,9 @@
     r = m.getBoundingClientRect();
     if (m.classList.contains('tip')) { var l = m._l[Math.max(0, m._n - 1)].getBoundingClientRect(), f = parseFloat(getComputedStyle(m).fontSize) * .86, x = (m._n ? l.right : l.left) + f * .42; if (x > vw - f * .36) x = vw - f * .36; return { x: x, y: l.top + l.height * .93, h: f, e: m, tip: 1 }; }
     if (m.classList.contains('pre')) return { x: r.right + 34, y: r.bottom, h: 62, e: m };
-    if (m.id === 'fr') { /* parado en la ficha de adelante; cuando la caja se va, salta al borde de la sección que sube */
-      var b = $('stack').getBoundingClientRect().top, c = fic[canal], alto = vw < 821 ? 56 : 88; if (b < vh * .9) return { x: vw / 2, y: b + 3, h: alto, e: $('stack') };
-      return { x: r.left + r.width / 2, y: Math.min(c.getBoundingClientRect().top + 4, r.top + 3), h: alto, e: c };
+    if (m.id === 'fr') { /* parado arriba del almanaque; cuando se va, salta al borde de la sección que sube */
+      var b = $('stack').getBoundingClientRect().top, alto = vw < 821 || vh < 700 ? 56 : 74; if (b < vh * .9) return { x: vw / 2, y: b + 3, h: alto, e: $('stack') };
+      return { x: r.left + r.width / 2, y: r.top + 3, h: alto, e: m };
     }
     if (m.className === 'corte') { var u = parseFloat(getComputedStyle(m).fontSize) * .8; return { x: r.left + r.width / 2, y: r.top + r.height * .97, h: u, e: m }; }
     if (m.className.indexOf('peld') === 0) return { x: r.left + r.width / 2, y: r.top + 2, h: vw < 821 ? 66 : 96, e: m };
