@@ -35,7 +35,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <g id="cuerpo"><rect x="4" y="4" width="52" height="76" rx="15" fill="#FF6A3D"/><g class="ojos"><ellipse cx="21" cy="32" rx="8" ry="10.5" fill="#fff"/><ellipse cx="41" cy="32" rx="8" ry="10.5" fill="#fff"/><g class="pup"><circle cx="22" cy="33" r="4.6" fill="#17120E"/><circle cx="42" cy="33" r="4.6" fill="#17120E"/></g></g><g class="dorm" stroke="#17120E" stroke-width="3.4" stroke-linecap="round" fill="none"><path d="M14 34q7 6 14 0"/><path d="M34 34q7 6 14 0"/></g></g>
 </defs></svg>
-<div id="cur" aria-hidden="true"><svg viewBox="0 0 60 84"><use href="#cuerpo"/></svg></div>
+<div id="cur" aria-hidden="true"><svg viewBox="0 0 60 84"><g id="curG"><use href="#cuerpo"/></g></svg></div>
 
 <main>
 
@@ -87,23 +87,22 @@
 </section>
 
 
-<section id="videos" class="alta neg esp" data-e="Zapping" style="--al:560">
-  <div class="pega tv" id="tv">
-    <div class="tv-t"><h2 class="tip">And I explain them on video.</h2>
-      <div class="ahora"><p id="vT"></p><p id="vS"></p></div>
-      <div class="ac iz"><button type="button" class="bt gr" id="vVer">Play</button><a class="bt gr os" href="https://www.youtube.com/@MatiasDagostino-c4y" target="_blank" rel="noopener">See YouTube channel</a></div></div>
-    <div class="tele" id="tele">
-      <i class="ant a1"></i><i class="ant a2"></i>
-      <div class="caja"><div class="pant" id="pant"><div id="canales"></div><canvas id="nieve" width="88" height="66" aria-hidden="true"></canvas><b id="canal" aria-hidden="true">1</b><button type="button" id="toca" aria-label="Play the video"></button></div>
-        <div class="mandos"><button type="button" id="perilla" aria-label="Change channel"><i></i></button><span class="per2"></span><span class="parl"></span></div></div>
-      <i class="pata p1"></i><i class="pata p2"></i>
-    </div>
+<section id="videos" class="alta neg" data-e="Picking a video" style="--al:530">
+  <div class="pega vid" id="vid">
+    <h2 class="tip" id="vH">And I explain them on video.</h2>
+    <div class="esc3"><div class="cj">
+      <i class="pa fon"></i><i class="pa la iq"></i><i class="pa la de"></i>
+      <div id="fichas"></div>
+      <i class="pa tapa t1"></i><i class="pa tapa t2"></i>
+      <div class="pa fr" id="fr"><div class="ahora"><p id="vT"></p><p id="vS"></p></div>
+        <div class="ac iz"><button type="button" class="bt" id="vVer">Play</button><button type="button" class="bt os" id="vSig">Next</button><a class="bt os" href="https://www.youtube.com/@MatiasDagostino-c4y" target="_blank" rel="noopener">See YouTube channel</a></div></div>
+    </div></div>
   </div>
 </section>
 
 
 <section id="stack" class="alta" data-e="Opening" style="--al:360">
-  <div class="pega stk"><h2 class="tip">What I work with.</h2>
+  <div class="pega stk" id="stk"><h2 class="tip solo">What I work with.</h2>
     <div class="capa k0"><h3 aria-label="Backend"><span class="mi">BACK</span><span class="corte"></span><span class="md">END</span></h3><p>The API, the logic and the databases.</p><ul><li>Java</li><li>Spring Boot</li><li>Python</li><li>FastAPI</li><li>Node.js</li><li>MySQL</li><li>MongoDB</li><li>R</li></ul></div>
     <div class="capa k1"><h3 aria-label="Frontend"><span class="mi">FRONT</span><span class="corte"></span><span class="md">END</span></h3><p>What you see and touch, on desktop and mobile.</p><ul><li>TypeScript</li><li>JavaScript</li><li>React</li><li>Tailwind</li><li>Vite</li><li>HTML</li><li>CSS</li></ul></div>
     <div class="capa k2"><h3 aria-label="Tools"><span class="mi">TO</span><span class="corte"></span><span class="md">OLS</span></h3><p>To work in a team and ship.</p><ul><li>Linux</li><li>Git</li><li>Bash</li><li>Jira</li><li>Trello</li><li>Scrum</li></ul></div>
