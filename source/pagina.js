@@ -45,7 +45,7 @@
     var clave = fv + '|' + su + '|' + p.toFixed(3) + '|' + vh; if (clave === almU) return; almU = clave;
     var t = tr(p, .004, .026); $('vH').style.opacity = 1 - t; $('vH').style.transform = 'translateY(' + -t * 14 + 'svh)'; $('alm').style.transform = su < 1 ? 'translateY(' + (1 - su) * 52 + 'svh)' : 'none';
     /* la hoja pasada gira por los anillos: viene hacia adelante, sube y cae atrás. Las que siguen asoman por abajo */
-    fic.forEach(function (c, i) { var d = i - fv, at = Math.max(0, d); c.style.visibility = d <= -1 || d > 3.5 ? 'hidden' : 'visible'; c.style.transform = 'translate3d(0,' + Math.min(at, 3) * 6 + 'px,' + -at * 2 + 'px)' + (d < 0 ? ' rotateX(' + -d * 350 + 'deg)' : ''); c.style.setProperty('--so', lim(at * .2, 0, .5)); });
+    fic.forEach(function (c, i) { var d = i - fv, at = Math.max(0, d); c.style.visibility = d <= -1 || d > 3.5 ? 'hidden' : 'visible'; c.style.transform = 'translate3d(0,' + Math.min(at, 3) * 6 + 'px,' + -at * 2 + 'px)' + (d < 0 ? ' rotateX(' + -d * 350 + 'deg)' : ''); c.style.opacity = vw < 821 && d < 0 ? 1 - tr(-d, .1, .26) : 1; /* en el celular la hoja se va al levantarse: si da toda la vuelta, tapa la pantalla */ c.style.setProperty('--so', lim(at * .2, 0, .5)); });
     poner(Math.min(NV - 1, Math.floor(fv + .72)));
   }
   var capas = todos('.capa'), pelds = todos('.peld'), peld = -1;
@@ -60,7 +60,7 @@
     $('hora').textContent = ('0' + (h | 0)).slice(-2) + ':' + ('0' + ((h % 1) * 6 | 0) * 10).slice(-2);
     var q = s[2] > .5, a = q ? tr(p, .72, 1) * .45 + .1 : p / .74, as = $('astro'); as.style.transform = 'translate(' + mez(-.06, .96, a) * vw + 'px,' + (vh * .62 - Math.sin(lim(a, 0, 1) * Math.PI) * vh * .3) + 'px)'; as.style.background = q ? '#F3F0FF' : color([255, 226, 120], [255, 190, 110], s[1]); as.style.boxShadow = q ? '0 0 90px #aab4ff88' : '0 0 110px #ffe9a8bb'; as.style.opacity = Math.abs(s[2] - .5) * 2;
     $('estr').style.opacity = s[2]; var i = s[2] > 0 ? 2 : s[1] > 0 ? 1 : 0; todos('.loma').forEach(function (l, n) { var L = n ? LO2 : LO; l.style.setProperty('--l', color(L[i], L[i + 1], s[i])); }); $('dia').style.setProperty('--td', p > .55 ? '#FFFDF8' : '#16243A');
-    $('vent').style.transform = 'translateY(' + (1 - tr(p, 0, .15)) * 34 + 'svh)';
+    $('vent').style.transform = 'translateY(' + (1 - tr(p, 0, .15)) * (vw < 821 ? 85 : 34) + 'svh)';
     almanaque(av('videos')); $('stk').classList.toggle('abre', capas[0].querySelector('.corte').getBoundingClientRect().top < vh * .8);
     p = av('stack'); var c = Math.min(2, Math.floor(p * 3)); capas.forEach(function (e, i) { e.classList.toggle('va', i === c); });
     p = av('recorrido'); var g = Math.min(3, Math.floor(p * 4.4)); if (g !== peld) { if (peld >= 0) salto = 1; peld = g; pelds.forEach(function (e, i) { e.classList.toggle('va', i <= g); }); $('escal').style.setProperty('--v', g); }
@@ -73,7 +73,7 @@
     var r, m = null, falta = null;
     paradas.forEach(function (e) { r = e.getBoundingClientRect(); if (e.id === 'todo' && !e._ok) return; if (e.id === 'vH' && vidP > .012) return; if (e.id === 'fr') { if (vidP > 0 && r.bottom > 40) m = e; return; } if (e.classList.contains('pre') && todoH._ok) return; if (e.id === 'hora' || e.classList.contains('txts')) return; if (e.className === 'corte' && !e.closest('.va')) return; if (e.className.indexOf('peld') === 0 && e !== pelds[peld]) return; if (r.top < vh * (e.classList.contains('bote') ? .93 : .8) && r.bottom > 40) { if (e._l && e._n < e._l.length && !falta) falta = e; m = e; } });
     if (falta) m = falta; /* primero termina el título que está escribiendo */
-    var t = $('teire').getBoundingClientRect(); if (t.top < vh * .4 && t.bottom > vh * .6) { r = $('vent').getBoundingClientRect(); return { x: r.right - vw * .09, y: r.top + 6, h: vw < 821 ? 58 : 84, e: $('teire') }; }
+    var t = $('teire').getBoundingClientRect(); if (t.top < vh * .4 && t.bottom > vh * .6) { r = $('vent').getBoundingClientRect(); if (vw < 821) { var ir = document.querySelector('.ir').getBoundingClientRect(); return { x: ir.right - 26, y: ir.top + 3, h: 58, e: $('teire') }; } /* en el celular se para en el botón: arriba taparía el texto */ return { x: r.right - vw * .09, y: r.top + 6, h: 84, e: $('teire') }; }
     if (!m || m.classList.contains('tk')) { r = tks[tkI].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .16, h: vw < 821 ? 62 : Math.min(104, r.height * .4), e: $('inicio') }; }
     r = m.getBoundingClientRect();
     if (m.classList.contains('tip')) { var l = m._l[Math.max(0, m._n - 1)].getBoundingClientRect(), f = parseFloat(getComputedStyle(m).fontSize) * .86, x = (m._n ? l.right : l.left) + f * .42; if (x > vw - f * .36) x = vw - f * .36; return { x: x, y: l.top + l.height * .93, h: f, e: m, tip: 1 }; }
