@@ -36,31 +36,42 @@
     if (!primera && !quieto) salto = 1;
   }
   function verVideo() { if ($('vid').classList.contains('anda')) { apagar(); return; } var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + VID[canal][0] + '?autoplay=1&rel=0'; f.title = VID[canal][1]; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; fic[canal].querySelector('.fo').appendChild(f); $('vid').classList.add('anda'); $('vVer').textContent = L('Parar', 'Stop'); }
-  function irA(n) { var e = $('videos'); scrollTo({ top: e.offsetTop + (INI + (n + .35) / NV * (FIN - INI)) * (e.offsetHeight - vh), behavior: quieto ? 'auto' : 'smooth' }); }
-  $('vVer').addEventListener('click', function () { if (vidP < INI) irA(0); else verVideo(); }); $('vSig').addEventListener('click', function () { irA((canal + 1) % NV); });
+  /* en el celular son una fila: al bajar corre de costado, con una pausa en cada tarjeta. Deslizar con el dedo lleva a la de al lado */
+  var fila = $('fichas'), paso = 0, filU = -1, FI = .05, FF = .95, tx0 = 0, ty0 = 0;
+  fila.addEventListener('touchstart', function (e) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
+  fila.addEventListener('touchend', function (e) { var t = e.changedTouches[0], dx = t.clientX - tx0; if (vw < 821 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - ty0)) irA(lim(canal + (dx < 0 ? 1 : -1), 0, NV - 1)); }, { passive: true });
+  function correr(p) {
+    var raw = tr(p, FI, FF) * (NV - 1), n = Math.min(NV - 2, Math.floor(raw)), f = tr(raw - n, .2, .8), meta = n + f * f * (3 - 2 * f);
+    if (filU < 0) fv = meta; fv += (meta - fv) * (quieto ? 1 : Math.min(1, pasoT * 14)); if (Math.abs(meta - fv) < .002) fv = meta;
+    if (!paso) paso = fic[1].offsetLeft - fic[0].offsetLeft; if (fv !== filU) { filU = fv; fila.style.transform = 'translate3d(' + -fv * paso + 'px,0,0)'; }
+    poner(Math.round(fv));
+  }
+  function irA(n) { var e = $('videos'); if (vw < 821) { scrollTo({ top: e.offsetTop + (FI + n / (NV - 1) * (FF - FI)) * (e.offsetHeight - vh), behavior: quieto ? 'auto' : 'smooth' }); return; } scrollTo({ top: e.offsetTop + (INI + (n + .35) / NV * (FIN - INI)) * (e.offsetHeight - vh), behavior: quieto ? 'auto' : 'smooth' }); }
+  $('vVer').addEventListener('click', function () { if (vw > 820 && vidP < INI) irA(0); else verVideo(); }); $('vSig').addEventListener('click', function () { irA((canal + 1) % NV); });
   fic.forEach(function (c, i) { c.addEventListener('click', function () { if (i === canal) verVideo(); else irA(i); }); });
   function almanaque(p) {
+    if (vw < 821) { vidP = 0; correr(p); return; }
     var suave = function (t) { return t * t * (3 - 2 * t); }, raw = tr(p, INI, FIN) * NV, n = Math.min(NV - 1, Math.floor(raw)), meta = n < NV - 1 ? n + suave(tr(raw - n, .5, 1)) : n, su = suave(tr(p, .018, .085));
     vidP = p; fv += (meta - fv) * (quieto || Math.abs(meta - fv) > 2 ? 1 : Math.min(1, pasoT * 10)); if (Math.abs(meta - fv) < .001) fv = meta;
     var clave = fv + '|' + su + '|' + p.toFixed(3) + '|' + vh; if (clave === almU) return; almU = clave;
     var t = tr(p, .004, .026); $('vH').style.opacity = 1 - t; $('vH').style.transform = 'translateY(' + -t * 14 + 'svh)'; $('alm').style.transform = su < 1 ? 'translateY(' + (1 - su) * 52 + 'svh)' : 'none';
     /* la hoja pasada gira por los anillos: viene hacia adelante, sube y cae atrás. Las que siguen asoman por abajo */
-    fic.forEach(function (c, i) { var d = i - fv, at = Math.max(0, d); c.style.visibility = d <= -1 || d > 3.5 ? 'hidden' : 'visible'; c.style.transform = 'translate3d(0,' + Math.min(at, 3) * 6 + 'px,' + -at * 2 + 'px)' + (d < 0 ? ' rotateX(' + -d * 350 + 'deg)' : ''); c.style.opacity = vw < 821 && d < 0 ? 1 - tr(-d, .1, .26) : 1; /* en el celular la hoja se va al levantarse: si da toda la vuelta, tapa la pantalla */ c.style.setProperty('--so', lim(at * .2, 0, .5)); });
+    fic.forEach(function (c, i) { var d = i - fv, at = Math.max(0, d); c.style.visibility = d <= -1 || d > 3.5 ? 'hidden' : 'visible'; c.style.transform = 'translate3d(0,' + Math.min(at, 3) * 6 + 'px,' + -at * 2 + 'px)' + (d < 0 ? ' rotateX(' + -d * 350 + 'deg)' : ''); c.style.setProperty('--so', lim(at * .2, 0, .5)); });
     poner(Math.min(NV - 1, Math.floor(fv + .72)));
   }
   var capas = todos('.capa'), pelds = todos('.peld'), peld = -1;
-  function av(id) { var e = $(id); return lim((scrollY - e.offsetTop) / (e.offsetHeight - vh), 0, 1); }
+  var teP = -1; function av(id) { var e = $(id); return lim((scrollY - e.offsetTop) / (e.offsetHeight - vh), 0, 1); }
   function color(a, b, t) { return 'rgb(' + a.map(function (v, i) { return Math.round(mez(v, b[i], t)); }).join() + ')'; }
   var LO = [[111, 178, 106], [92, 166, 92], [122, 62, 92], [14, 20, 52]], LO2 = [[78, 150, 84], [62, 138, 72], [84, 36, 72], [8, 12, 36]];
   function escenas() {
     var p = av('palabras'), k = Math.min(5, Math.floor(p * 6.2)); pals.forEach(function (b, i) { b.classList.toggle('va', i === k); b.classList.toggle('fue', i < k); }); $('pre').style.opacity = k > 4 ? 0 : 1; todoH._ok = k > 4;
     if (k < 5 && todoH._n && !quieto) { todoH._n = 0; todoH._l.forEach(function (s) { s.classList.remove('ya'); }); }
-    p = av('teire'); var e = p < .16 ? 0 : p < .42 ? 1 : p < .7 ? 2 : 3; txts.forEach(function (d, i) { d.classList.toggle('va', i === e); }); fotos.forEach(function (f, i) { f.classList.toggle('va', i <= Math.max(0, e - 1)); });
+    p = av('teire'); if (p !== teP) { teP = p; var e = p < .16 ? 0 : p < .42 ? 1 : p < .7 ? 2 : 3; txts.forEach(function (d, i) { d.classList.toggle('va', i === e); }); fotos.forEach(function (f, i) { f.classList.toggle('va', i <= Math.max(0, e - 1)); });
     var h = mez(8, 23.5, p), s = [tr(p, .3, .42), tr(p, .5, .62), tr(p, .68, .8)]; s.forEach(function (v, i) { cielos[i + 1].style.opacity = v; });
     $('hora').textContent = ('0' + (h | 0)).slice(-2) + ':' + ('0' + ((h % 1) * 6 | 0) * 10).slice(-2);
     var q = s[2] > .5, a = q ? tr(p, .72, 1) * .45 + .1 : p / .74, as = $('astro'); as.style.transform = 'translate(' + mez(-.06, .96, a) * vw + 'px,' + (vh * .62 - Math.sin(lim(a, 0, 1) * Math.PI) * vh * .3) + 'px)'; as.style.background = q ? '#F3F0FF' : color([255, 226, 120], [255, 190, 110], s[1]); as.style.boxShadow = q ? '0 0 90px #aab4ff88' : '0 0 110px #ffe9a8bb'; as.style.opacity = Math.abs(s[2] - .5) * 2;
     $('estr').style.opacity = s[2]; var i = s[2] > 0 ? 2 : s[1] > 0 ? 1 : 0; todos('.loma').forEach(function (l, n) { var L = n ? LO2 : LO; l.style.setProperty('--l', color(L[i], L[i + 1], s[i])); }); $('dia').style.setProperty('--td', p > .55 ? '#FFFDF8' : '#16243A');
-    $('vent').style.transform = 'translateY(' + (1 - tr(p, 0, .15)) * (vw < 821 ? 85 : 34) + 'svh)';
+    $('vent').style.transform = 'translateY(' + (1 - tr(p, 0, .15)) * (vw < 821 ? 85 : 34) + 'svh)'; } /* solo si cambió: escribir la hora en cada cuadro obligaba a rehacer toda la página */
     almanaque(av('videos')); $('stk').classList.toggle('abre', capas[0].querySelector('.corte').getBoundingClientRect().top < vh * .8);
     p = av('stack'); var c = Math.min(2, Math.floor(p * 3)); capas.forEach(function (e, i) { e.classList.toggle('va', i === c); });
     p = av('recorrido'); var g = Math.min(3, Math.floor(p * 4.4)); if (g !== peld) { if (peld >= 0) salto = 1; peld = g; pelds.forEach(function (e, i) { e.classList.toggle('va', i <= g); }); $('escal').style.setProperty('--v', g); }
@@ -112,7 +123,7 @@
   }
   function andar() { if (!raf && !document.hidden) { raf = true; ultT = performance.now(); requestAnimationFrame(cuadro); } }
   document.addEventListener('visibilitychange', andar);
-  function medir() { vw = innerWidth; vh = innerHeight; var n = $('pieN'); n.style.cssText = 'width:max-content;font-size:100px'; var w = n.offsetWidth; n.style.cssText = ''; n.style.setProperty('--pie', (vw * .93) / w * 100 + 'px'); rota.style.width = ''; }
+  function medir() { vw = innerWidth; vh = innerHeight; paso = 0; teP = filU = -1; almU = ''; if (vw > 820) $('fichas').style.transform = ''; var n = $('pieN'); n.style.cssText = 'width:max-content;font-size:100px'; var w = n.offsetWidth; n.style.cssText = ''; n.style.setProperty('--pie', (vw * .93) / w * 100 + 'px'); rota.style.width = ''; }
   addEventListener('resize', medir); medir(); if (document.fonts) document.fonts.ready.then(medir);
 
   /* enlaces y contacto */
